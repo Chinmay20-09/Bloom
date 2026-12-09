@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stillspace — My Journal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sage': '#82977B',
+        'lavender': '#DCD8EA',
+        'warm-ground': '#F8F7F4',
+        'charcoal': '#292B29',
+        'success': '#4E6E52',
+        'warning': '#A67C37',
+        'info': '#656176',
+        'light-primary': '#50644B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#82977B',
+        'light-on-primary-container': '#1D2E19',
+        'light-secondary': '#5F5D6C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCD8EA',
+        'light-on-secondary-container': '#302F3C',
+        'light-tertiary': '#775561',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E6BBC9',
+        'light-on-tertiary-container': '#3E222D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F7F4',
+        'light-on-background': '#292B29',
+        'light-surface': '#F8F7F4',
+        'light-surface-dim': '#E5E3DD',
+        'light-surface-bright': '#FAF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F0',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2DF',
+        'light-on-surface': '#292B29',
+        'light-surface-variant': '#E0E4DA',
+        'light-on-surface-variant': '#444841',
+        'light-outline': '#747870',
+        'light-outline-variant': '#D9D8D3',
+        'light-inverse-surface': '#292B29',
+        'light-inverse-on-surface': '#F8F7F4',
+        'light-inverse-primary': '#B7CDAE',
+        'dark-primary': '#B7CDAE',
+        'dark-on-primary': '#23351F',
+        'dark-primary-container': '#394C34',
+        'dark-on-primary-container': '#D3E9C9',
+        'dark-secondary': '#C8C4D6',
+        'dark-on-secondary': '#302F3C',
+        'dark-secondary-container': '#474553',
+        'dark-on-secondary-container': '#E4E0F2',
+        'dark-tertiary': '#E6BBC9',
+        'dark-on-tertiary': '#442833',
+        'dark-tertiary-container': '#5D3E49',
+        'dark-on-tertiary-container': '#FFD9E4',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#161816',
+        'dark-on-background': '#E6E5E1',
+        'dark-surface': '#161816',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383938',
+        'dark-surface-container-lowest': '#101210',
+        'dark-surface-container-low': '#1D1F1D',
+        'dark-surface-container': '#232523',
+        'dark-surface-container-high': '#2C2E2C',
+        'dark-surface-container-highest': '#353735',
+        'dark-on-surface': '#E6E5E1',
+        'dark-surface-variant': '#444841',
+        'dark-on-surface-variant': '#C4C8BE',
+        'dark-outline': '#8E9289',
+        'dark-outline-variant': '#3D403B',
+        'dark-inverse-surface': '#E6E5E1',
+        'dark-inverse-on-surface': '#292B29',
+        'dark-inverse-primary': '#50644B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-background text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-light-on-surface/20 lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Left Sidebar Navigation (Identical Shell) -->
+    <aside id="app-sidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 -translate-x-full flex-col justify-between border-r border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg transition-transform duration-surface-enter ease-surface-enter lg:static lg:translate-x-0 min-h-[1024px]"
+      data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <a href="index.html"
+            class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3C7.5 3 4 6.8 4 11.5C4 16.2 7.5 21 12 21C16.5 21 20 16.2 20 11.5C20 6.8 16.5 3 12 3Z"
+                  stroke="currentColor" stroke-width="1.75"></path>
+                <path d="M12 7.5C10 9.5 10 13.5 12 16.5C14 13.5 14 9.5 12 7.5Z" fill="currentColor" opacity="0.85"></path>
+              </svg>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-light-on-surface">Stillspace</span>
+              <span class="font-body text-label-sm text-light-on-surface-variant">Personal sanctuary</span>
+            </div>
+          </a>
+          <button type="button" aria-label="Close navigation"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low lg:hidden"
+            onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+    
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-1">
+          <a href="index.html" aria-current="page"
+            class="flex items-center gap-3 rounded-md bg-light-primary/10 px-3 py-2.5 text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;"
+              aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="my_journal.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span>My Journal</span>
+          </a>
+          <a href="mood_tracker.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mood</span>
+            <span>Mood Tracker</span>
+          </a>
+          <a href="habits.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span>Habits</span>
+          </a>
+          <a href="wellness.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+            <span>Wellness</span>
+          </a>
+          <a href="insights.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">insights</span>
+            <span>Insights</span>
+          </a>
+          <a href="settings.html"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-light-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+    
+      <!-- User Profile Footer -->
+      <div class="border-t border-light-outline-variant pt-gutter-md flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="https://lh3.googleusercontent.com/aida/ALJJyrCAcO_k6mMrXuJCrC1pIMk-fJ44sVwRunRqz7l1WkajYJER5KvJl16oaWe-Iqp5lUVeqdY2oWxw0xPHR4Ygh5RD83pU318dSdQSwkTKlXQZvlN_DrBtN2rloJ_fJGcpP6rO24eifioBQHl-FJW6ExMFEMSjwalD_B11t2at6sJtq_tNnJm08hEvGrFOuMKr_64Zf0asxe5I2hHnXTf_Lp1zvpkhGm8yR8RrkltQByDF_2cx3w"
+            alt="Alex Rivera" class="h-9 w-9 shrink-0 rounded-full object-cover border border-light-outline-variant">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-label-lg text-light-on-surface truncate">Alex Rivera</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant truncate">Private space</span>
+          </div>
+        </div>
+        <a href="../settings/Settings.html" aria-label="Account settings"
+          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </aside>>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 flex-col min-w-0">
+      <header class="sticky top-0 z-20 flex items-center justify-between gap-gutter-md border-b border-light-outline-variant bg-light-surface/95 px-gutter-md py-3.5 lg:px-gutter-xl">
+        <div class="flex items-center gap-3">
+          <button type="button" aria-label="Open navigation" class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface lg:hidden" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-on-surface">Good morning!</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Monday, December 7</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label class="relative hidden md:flex items-center">
+            <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search reflections or habits..." class="w-64 rounded-md border border-light-outline-variant bg-light-surface-container-lowest py-2 pl-9 pr-3 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20">
+          </label>
+          <button type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="relative inline-flex h-10 w-10 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-light-primary"></span>
+          </button>
+          <a href="../settings/Settings.html" class="inline-flex items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest py-1 pl-1 pr-3 transition-colors duration-state-change hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAcO_k6mMrXuJCrC1pIMk-fJ44sVwRunRqz7l1WkajYJER5KvJl16oaWe-Iqp5lUVeqdY2oWxw0xPHR4Ygh5RD83pU318dSdQSwkTKlXQZvlN_DrBtN2rloJ_fJGcpP6rO24eifioBQHl-FJW6ExMFEMSjwalD_B11t2at6sJtq_tNnJm08hEvGrFOuMKr_64Zf0asxe5I2hHnXTf_Lp1zvpkhGm8yR8RrkltQByDF_2cx3w" alt="Alex Rivera" class="h-7 w-7 rounded-full object-cover">
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface">Alex</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-6xl flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Page Header with Prominent New Entry Button -->
+        <section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface">My Journal</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">A quiet space to untangle thoughts and notice what matters.</p>
+          </div>
+          <button type="button" onclick="resetEditor()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 rounded-md bg-light-primary px-5 py-2.5 text-light-on-primary font-label transition-colors duration-state-change hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New Entry</span>
+          </button>
+        </section>
+
+        <!-- Distraction-free Writing Workspace + Timeline & Calendar -->
+        <div class="grid grid-cols-1 gap-gutter-lg lg:grid-cols-12 items-start">
+          <!-- Writing Area (Left 8 cols) -->
+          <section class="lg:col-span-8 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg lg:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+            <!-- Date, Time & Mood Selector -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4">
+              <div class="flex items-center gap-2 text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+                <span class="font-mono text-mono-sm">Mon, Dec 7, 2026 · 7:42 AM</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-label text-label-md text-light-on-surface-variant">Mood:</span>
+                <select aria-label="Entry mood" class="rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1 font-label text-label-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20">
+                  <option value="Calm" selected>Calm</option>
+                  <option value="Happy">Happy</option>
+                  <option value="Neutral">Neutral</option>
+                  <option value="Anxious">Anxious</option>
+                  <option value="Sad">Sad</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Journal Title -->
+            <input id="journal-title" type="text" value="A quiet start to the week" placeholder="Give this reflection a title..." class="w-full border-0 bg-transparent p-0 font-headline text-headline-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:outline-none focus:ring-0">
+
+            <!-- Subtle Rich-Text Formatting Bar -->
+            <div class="flex flex-wrap items-center gap-1 rounded-md border border-light-outline-variant bg-light-surface-container-low p-1.5">
+              <button type="button" aria-label="Bold" class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_bold</span>
+              </button>
+              <button type="button" aria-label="Italic" class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_italic</span>
+              </button>
+              <button type="button" aria-label="Bullet list" class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_list_bulleted</span>
+              </button>
+              <button type="button" aria-label="Quote" class="inline-flex h-8 w-8 items-center justify-center rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-lowest hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">format_quote</span>
+              </button>
+            </div>
+
+            <!-- Distraction-free Content Editor -->
+            <textarea id="journal-body" rows="11" placeholder="Write freely..." class="w-full resize-none border-0 bg-transparent p-0 font-body text-body-lg text-light-on-surface leading-relaxed placeholder:text-light-on-surface-variant/60 focus:outline-none focus:ring-0">Woke up twenty minutes earlier than usual and sat by the window with warm tea before checking any notifications. There is something grounding about letting the morning arrive at its own pace.
+
+I want to carry that same unhurried energy into today's design review—focusing on one conversation at a time instead of rushing through a checklist.</textarea>
+
+            <!-- Optional Tags -->
+            <div class="flex flex-wrap items-center gap-2 border-t border-light-outline-variant pt-4">
+              <span class="font-label text-label-md text-light-on-surface-variant mr-1">Tags:</span>
+              <button type="button" onclick="toggleTag(this)" aria-pressed="true" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" class="inline-flex items-center rounded-full border border-light-secondary-container bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Reflection</span>
+              </button>
+              <button type="button" onclick="toggleTag(this)" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change hover:border-light-primary">
+                <span data-design-text-token="label-md">Personal</span>
+              </button>
+              <button type="button" onclick="toggleTag(this)" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change hover:border-light-primary">
+                <span data-design-text-token="label-md">Gratitude</span>
+              </button>
+              <button type="button" onclick="toggleTag(this)" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change hover:border-light-primary">
+                <span data-design-text-token="label-md">Work</span>
+              </button>
+            </div>
+
+            <!-- Save Draft & Save Entry Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span id="save-feedback" class="font-body text-body-sm text-light-on-surface-variant">Draft saved locally</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="showSaved('Draft saved')" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 text-light-on-surface font-label transition-colors duration-state-change hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-lg">Save Draft</span>
+                </button>
+                <button type="button" onclick="showSaved('Entry published')" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-md bg-light-primary px-5 py-2 text-light-on-primary font-label transition-colors duration-state-change hover:bg-light-on-primary-container">
+                  <span data-design-text-token="label-lg">Save Entry</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Calendar & Searchable Timeline (4 cols) -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Mini Calendar View -->
+            <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md shadow-sm">
+              <header class="mb-3 flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">December 2026</h2>
+                <div class="flex items-center gap-1">
+                  <button type="button" aria-label="Previous month" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <button type="button" aria-label="Next month" class="inline-flex h-7 w-7 items-center justify-center rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
+              </header>
+              <div class="grid grid-cols-7 gap-1 text-center font-label text-label-sm text-light-on-surface-variant mb-1.5">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center font-mono text-mono-sm">
+                <span class="py-1.5 text-light-on-surface-variant">29</span>
+                <span class="py-1.5 text-light-on-surface-variant">30</span>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">1</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">2</button>
+                <button type="button" class="rounded-md py-1.5 bg-light-secondary-container/60 text-light-on-secondary-container font-medium">3</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">4</button>
+                <button type="button" class="rounded-md py-1.5 bg-light-secondary-container/60 text-light-on-secondary-container font-medium">5</button>
+                <button type="button" class="rounded-md py-1.5 bg-light-secondary-container/60 text-light-on-secondary-container font-medium">6</button>
+                <button type="button" class="rounded-md py-1.5 bg-light-primary text-light-on-primary font-medium">7</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">8</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">9</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">10</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">11</button>
+                <button type="button" class="rounded-md py-1.5 text-light-on-surface hover:bg-light-surface-container-low">12</button>
+              </div>
+            </article>
+
+            <!-- Searchable Timeline -->
+            <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md shadow-sm flex flex-col gap-3">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">Previous entries</h2>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">14 total</span>
+              </header>
+              <label class="relative flex items-center">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 text-[16px] text-light-on-surface-variant" aria-hidden="true">search</span>
+                <input type="search" oninput="filterEntries(this.value)" placeholder="Filter timeline..." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low py-2 pl-9 pr-3 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              </label>
+
+              <div id="timeline-list" class="flex flex-col gap-2">
+                <button type="button" onclick="loadEntry('Sunday evening reset', 'Slow dinner, chamomile tea, and leaving my phone in the hallway before nine made the whole evening feel spacious.')" class="timeline-item text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-bright">
+                  <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant mb-1">
+                    <span class="font-mono">Dec 6</span>
+                    <span>Gratitude</span>
+                  </div>
+                  <p class="font-title text-label-lg text-light-on-surface">Sunday evening reset</p>
+                </button>
+                <button type="button" onclick="loadEntry('Morning walk by the park', 'The air was crisp and quiet. Noticed how much clearer my thoughts feel when I move before opening my laptop.')" class="timeline-item text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-bright">
+                  <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant mb-1">
+                    <span class="font-mono">Dec 5</span>
+                    <span>Personal</span>
+                  </div>
+                  <p class="font-title text-label-lg text-light-on-surface">Morning walk by the park</p>
+                </button>
+                <button type="button" onclick="loadEntry('Setting gentler boundaries', 'Wrapped up the sprint review without rushing into next week\'s tasks. Learning to leave work at the desk.')" class="timeline-item text-left rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3 transition-colors duration-state-change hover:border-light-primary hover:bg-light-surface-bright">
+                  <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant mb-1">
+                    <span class="font-mono">Dec 3</span>
+                    <span>Work</span>
+                  </div>
+                  <p class="font-title text-label-lg text-light-on-surface">Setting gentler boundaries</p>
+                </button>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(open) {
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (open) { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+      else { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+    }
+    function toggleTag(btn) {
+      var pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+      if (!pressed) {
+        btn.className = 'inline-flex items-center rounded-full border border-light-secondary-container bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container transition-colors duration-state-change';
+      } else {
+        btn.className = 'inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface-variant transition-colors duration-state-change hover:border-light-primary';
+      }
+    }
+    function showSaved(msg) {
+      document.getElementById('save-feedback').textContent = msg + ' · Just now';
+    }
+    function resetEditor() {
+      document.getElementById('journal-title').value = '';
+      document.getElementById('journal-body').value = '';
+      document.getElementById('journal-title').focus();
+      document.getElementById('save-feedback').textContent = 'New entry started';
+    }
+    function loadEntry(title, body) {
+      document.getElementById('journal-title').value = title;
+      document.getElementById('journal-body').value = body;
+      document.getElementById('save-feedback').textContent = 'Viewing saved entry';
+    }
+    function filterEntries(query) {
+      var q = query.toLowerCase();
+      document.querySelectorAll('.timeline-item').forEach(function (item) {
+        item.style.display = item.textContent.toLowerCase().indexOf(q) !== -1 ? 'block' : 'none';
+      });
+    }
+  </script>
+
+
+</body></html>

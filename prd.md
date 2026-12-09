@@ -1,6 +1,6 @@
 tree/t # **Customer Requirements – Personal Wellness and Journaling App**
 
-**Product:** Personal Wellness and Journaling Application
+**Product:** Bloom — Personal Wellness and Journaling Application
 
 **Customer perspective:** As a customer, I want an application that helps me track my daily activities, understand my emotional well-being, maintain a journal, and build healthier habits so that I can improve my overall quality of life.
 

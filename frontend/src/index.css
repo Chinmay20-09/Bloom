@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;1,500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-warm-cream: #F7F5EB;
+  --color-warm-ivory: #F7F5EB;
+  --color-sage-green: #A8BFA3;
+  --color-soft-sage: #A8BFA3;
+  --color-leaf-green: #6F956C;
+  --color-forest-green: #344F3B;
+  --color-lavender: #E2EEE2;
+  --color-soft-peach: #F2D8C8;
+  --color-peach: #F2D8C8;
+  --color-pale-mint: #E2EEE2;
+  --color-mint: #E2EEE2;
+  --color-earth-brown: #A58B70;
+  --color-dark-text: #293B30;
+  --color-muted-text: #858B83;
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-serif: "DM Sans", "Segoe UI", sans-serif;
+  --font-lora: "Lora", Georgia, serif;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: #293B30;
+  background: #F7F5EB;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #F7F5EB; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+::selection { background: #E2EEE2; }
+.font-lora { font-family: var(--font-lora); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,4 +1,4 @@
-tree/t # **Customer Requirements – Personal Wellness and Journaling App**
+# Customer Requirements – Personal Wellness and Journaling App
 
 **Product:** Bloom — Personal Wellness and Journaling Application
 

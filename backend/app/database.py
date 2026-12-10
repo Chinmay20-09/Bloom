@@ -12,7 +12,12 @@ class Journal(Base):
     title = sa.Column(sa.String, nullable=False)
     content = sa.Column(sa.Text, nullable=False)
     created_at = sa.Column(sa.DateTime, default=sa.func.now())
-    mood = sa.Column(sa.String, nullable=True)
+
+class Mood(Base):
+    __tablename__ = "moods"
+    id = sa.Column(sa.Integer, primary_key=True)
+    mood = sa.Column(sa.Integer, nullable=False)
+    created_at = sa.Column(sa.DateTime, default=sa.func.now())
 Base.metadata.create_all(bind=engine)
 
 SessionLocal = sessionmaker(engine)

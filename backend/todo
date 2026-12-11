@@ -1,11 +1,6 @@
 # backend todo
 
-1. Backend foundation
-[ ] Start the FastAPI application
-[ ] Connect the application to SQLite
-[ ] Verify that data can be saved and retrieved
-
-2. Journal
+1. Journal
 [ ] Create journal entries
 [ ] View all entries
 [ ] View a single entry
@@ -13,34 +8,34 @@
 [ ] Delete an entry
 [ ] Add search and date filtering
 
-3. Mood tracking
+2. Mood tracking
 [ ] Record daily mood
 [ ] View mood history
 [ ] Display mood trends
 
-4. Habits
+3. Habits
 [ ] Create and manage habits
 [ ] Mark habits as completed
 [ ] Track completion history and streaks
 
-5. Wellness
+4. Wellness
 [ ] Record sleep
 [ ] Track water intake
 [ ] Record exercise and activity
 [ ] View wellness history
 
-6. Insights
+5. Insights
 [ ] Create a daily summary
 [ ] Show weekly and monthly trends
 [ ] Combine journal, mood, habit and wellness data
 
-7. Frontend connection
+6. Frontend connection
 [ ] Connect React frontend to the backend
 [ ] Make journal screens functional
 [ ] Connect mood, habits and wellness screens
 [ ] Connect insights and dashboard
 
-8. Finishing
+7. Finishing
 [ ] Add settings and preferences
 [ ] Add data export and backup
 [ ] Test the complete application

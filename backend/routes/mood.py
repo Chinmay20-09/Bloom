@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 
+
 @router.post("/moods")
 def create_mood(mood: MoodCreate, db: Session = Depends(get_db)):  # noqa: B008
     new_mood = Mood(mood=mood.mood)
@@ -15,6 +16,8 @@ def create_mood(mood: MoodCreate, db: Session = Depends(get_db)):  # noqa: B008
     db.refresh(new_mood)
 
     return {"message": "Mood added successfully"}
+
+
 @router.get("/moods")
 def get_moods(db: Session = Depends(get_db)):  # noqa: B008
     moods = db.query(Mood).all()

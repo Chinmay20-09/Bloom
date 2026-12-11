@@ -25,7 +25,7 @@ class Mood(Base):
     created_at = sa.Column(sa.DateTime, default=sa.func.now())
 
 
-if __name__ == "__database__":
+if __name__ == "__main__":
     Base.metadata.create_all(bind=engine)
 
 SessionLocal = sessionmaker(engine)

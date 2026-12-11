@@ -23,4 +23,5 @@ async def health_check():
 
 app.include_router(journal.router)
 app.include_router(mood.router)
-uvicorn.run(app, host="localhost", port=8000)
+if __name__ == "__main__":
+    uvicorn.run(app, host="localhost", port=8000)

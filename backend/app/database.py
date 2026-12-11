@@ -1,28 +1,34 @@
-import sqlalchemy as sa
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+import datetime
 
-engine = sa.create_engine("sqlite:///../backend/Bloom.db", echo=True)
+import sqlalchemy as sa
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
 class Base(DeclarativeBase):
     pass
 
+engine = sa.create_engine("sqlite:///../backend/Bloom.db", echo=True)
 
 class Journal(Base):
     __tablename__ = "journals"
-    journal_id = sa.Column(sa.Integer, primary_key=True)
-    title = sa.Column(sa.String, nullable=False)
-    content = sa.Column(sa.Text, nullable=False)
-    mood = sa.Column(sa.Integer, nullable=False)
-    img = sa.Column(sa.String, nullable=True)
-    created_at = sa.Column(sa.DateTime, default=sa.func.now())
 
+    journal_id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(nullable=False)
+    content: Mapped[str] = mapped_column(sa.Text, nullable=False)
+    mood: Mapped[int] = mapped_column(nullable=False)
+    img: Mapped[str | None] = mapped_column(nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        server_default=sa.func.now()
+    )
 
 class Mood(Base):
     __tablename__ = "moods"
-    mood_id = sa.Column(sa.Integer, primary_key=True)
-    mood = sa.Column(sa.Integer, nullable=False)
-    created_at = sa.Column(sa.DateTime, default=sa.func.now())
+
+    mood_id: Mapped[int] = mapped_column(primary_key=True)
+    mood: Mapped[int] = mapped_column(nullable=False)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        server_default=sa.func.now()
+    )
 
 
 if __name__ == "__main__":

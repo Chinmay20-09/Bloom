@@ -1,41 +1,79 @@
 # backend todo
 
 1. Journal
-[ ] Create journal entries
-[ ] View all entries
-[ ] View a single entry
-[ ] Edit an entry
-[ ] Delete an entry
-[ ] Add search and date filtering
+[ ] Create Journal database model
+[ ] Create Journal request/response schemas
+[ ] Implement POST — create journal
+[ ] Implement GET — retrieve journals
+[ ] Implement PUT/PATCH — edit journal
+[ ] Implement DELETE — delete journal
+[ ] Implement journal search
+[ ] Write tests for all journal endpoints
 
-2. Mood tracking
-[ ] Record daily mood
-[ ] View mood history
-[ ] Display mood trends
+2. Mood Tracker
+[ ] Create Mood database model
+[ ] Create Mood schemas
+[ ] Implement POST — record mood
+[ ] Implement GET — retrieve mood history
+[ ] Support date-wise mood retrieval
+[ ] Write tests for mood endpoints
 
 3. Habits
-[ ] Create and manage habits
-[ ] Mark habits as completed
-[ ] Track completion history and streaks
+[ ] Create Habit database model
+[ ] Create Habit schemas
+[ ] Implement habit creation, editing and deletion
+[ ] Implement daily habit completion tracking
+[ ] Retrieve habit history and streaks
+[ ] Write tests for habit endpoints
 
 4. Wellness
-[ ] Record sleep
-[ ] Track water intake
-[ ] Record exercise and activity
-[ ] View wellness history
+[ ] Create wellness database model
+[ ] Implement water intake tracking
+[ ] Implement sleep tracking
+[ ] Implement exercise tracking
+[ ] Implement screen-time tracking
+[ ] Retrieve daily and historical wellness records
+[ ] Write tests for wellness endpoints
 
-5. Insights
-[ ] Create a daily summary
-[ ] Show weekly and monthly trends
-[ ] Combine journal, mood, habit and wellness data
+5. My Growth
+[ ] Define growth points rules
+[ ] Implement growth point calculation
+[ ] Implement plant stage progression
+[ ] Store and retrieve milestones
+[ ] Write tests for growth logic
 
-6. Frontend connection
-[ ] Connect React frontend to the backend
-[ ] Make journal screens functional
-[ ] Connect mood, habits and wellness screens
-[ ] Connect insights and dashboard
+6. Insights
+[ ] Calculate mood averages and trends
+[ ] Calculate habit completion rates
+[ ] Calculate wellness summaries
+[ ] Create date-range based statistics endpoints
+[ ] Write tests for insight calculations
 
-7. Finishing
-[ ] Add settings and preferences
-[ ] Add data export and backup
-[ ] Test the complete application
+7. Home
+[ ] Create daily summary endpoint
+[ ] Fetch today's mood
+[ ] Fetch today's habit progress
+[ ] Fetch today's wellness summary
+[ ] Fetch current plant status
+[ ] Test combined dashboard response
+
+8. Profile
+[ ] Create user profile model and schemas
+[ ] Implement profile creation and retrieval
+[ ] Implement profile updates
+[ ] Write tests for profile endpoints
+
+9. Settings
+[ ] Define user preferences model
+[ ] Implement settings retrieval and updates
+[ ] Implement reminder configuration
+[ ] Implement privacy preferences
+[ ] Write tests for settings endpoints
+
+10. Final backend checks
+[ ] Test all API endpoints
+[ ] Validate request and response schemas
+[ ] Handle missing and invalid data
+[ ] Check database relationships and constraints
+[ ] Verify data persistence
+[ ] Document API endpoints

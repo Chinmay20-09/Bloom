@@ -1,6 +1,6 @@
 from app.database import Journal, get_db
-from app.schemas import JournalCreate, JournalResponse
-from fastapi import APIRouter, Depends
+from app.schemas import JournalCreate, JournalResponse, JournalUpdate
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -25,3 +25,35 @@ def create_journal(journal: JournalCreate, db: Session = Depends(get_db)):  # no
     db.commit()
 
     return {"message": "Journal created"}
+
+@router.put("/journal/{journal_id}")
+def change_journal(journal_id:int,journal:JournalCreate,db:Session =Depends(get_db)):
+    modified_journal = db.query(Journal).filter(Journal.journal_id == journal_id).first()
+    if not modified_journal:
+        raise HTTPException(status_code=404, detail="Journal not found")
+        
+    modified_journal.title= journal.title
+    modified_journal.content= journal.content
+    modified_journal.mood= journal.mood
+    modified_journal.img= journal.img
+    
+    db.commit()
+    return{"message":"Modified Successfully"}
+@router.patch("/journal/{journal_id}")
+def modify_journal(journal_id:int,journal:JournalUpdate,db:Session=Depends(get_db)):
+    modified_entry= db.query(Journal).filter(Journal.journal_id==journal_id).first()
+    if not modified_entry:
+            raise HTTPException(status_code=404, detail="Entry not found")
+    updates = journal.model_dump(exclude_unset=True)
+    for field,value in updates.items():
+         setattr(modified_entry,field,value)
+    db.commit()
+    return{"message":"Modified Successfully"}
+@router.delete("/journal/{journal_id}")
+def drop_entry(journal_id:int,db:Session=Depends(get_db)):
+     selected_entry=db.query(Journal).filter(Journal.journal_id==journal_id).first()
+     if not selected_entry:
+                 raise HTTPException(status_code=404, detail="Entry not found")
+     db.delete(selected_entry)
+     db.commit()
+     return{"message":"Deleted Successfully"}

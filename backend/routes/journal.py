@@ -1,12 +1,12 @@
 from app.database import Journal, get_db
-from app.schemas import JournalCreate
+from app.schemas import JournalCreate, JournalResponse
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 
 
-@router.get("/journals")
+@router.get("/journals", response_model=list[JournalResponse])
 def get_journals(db: Session = Depends(get_db)):  # noqa: B008
     journals = db.query(Journal).all()
     return journals
@@ -17,7 +17,6 @@ def create_journal(journal: JournalCreate, db: Session = Depends(get_db)):  # no
     new_journal = Journal(
         title=journal.title,
         content=journal.content,
-        created_at=journal.created_at,
         mood=journal.mood,
         img=journal.img,
     )

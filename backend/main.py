@@ -1,7 +1,6 @@
 import fastapi
 import uvicorn
-
-from backend.routes import journal, mood
+from routes import journal, mood
 
 app = fastapi.FastAPI()
 

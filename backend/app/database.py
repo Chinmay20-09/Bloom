@@ -10,7 +10,7 @@ class Base(DeclarativeBase):
 
 class Journal(Base):
     __tablename__ = "journals"
-    id = sa.Column(sa.Integer, primary_key=True)
+    journal_id = sa.Column(sa.Integer, primary_key=True)
     title = sa.Column(sa.String, nullable=False)
     content = sa.Column(sa.Text, nullable=False)
     mood = sa.Column(sa.Integer, nullable=False)
@@ -20,7 +20,7 @@ class Journal(Base):
 
 class Mood(Base):
     __tablename__ = "moods"
-    id = sa.Column(sa.Integer, primary_key=True)
+    mood_id = sa.Column(sa.Integer, primary_key=True)
     mood = sa.Column(sa.Integer, nullable=False)
     created_at = sa.Column(sa.DateTime, default=sa.func.now())
 

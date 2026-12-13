@@ -1,20 +1,20 @@
 # backend todo
 
 1. Journal
-[ ] Create Journal database model
-[ ] Create Journal request/response schemas
-[ ] Implement POST — create journal
-[ ] Implement GET — retrieve journals
-[ ] Implement PUT/PATCH — edit journal
-[ ] Implement DELETE — delete journal
+[✔] Create Journal database model
+[✔] Create Journal request/response schemas
+[✔] Implement POST — create journal
+[✔] Implement GET — retrieve journals
+[✔] Implement PUT/PATCH — edit journal
+[✔] Implement DELETE — delete journal
 [ ] Implement journal search
 [ ] Write tests for all journal endpoints
 
 2. Mood Tracker
-[ ] Create Mood database model
-[ ] Create Mood schemas
-[ ] Implement POST — record mood
-[ ] Implement GET — retrieve mood history
+[✔] Create Mood database model
+[✔] Create Mood schemas
+[✔] Implement POST — record mood
+[✔] Implement GET — retrieve mood history
 [ ] Support date-wise mood retrieval
 [ ] Write tests for mood endpoints
 

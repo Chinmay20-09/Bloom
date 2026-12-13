@@ -7,9 +7,12 @@ router = APIRouter()
 
 
 @router.get("/journals", response_model=list[JournalResponse])
-def get_journals(db: Session = Depends(get_db)):  # noqa: B008
-    journals = db.query(Journal).all()
-    return journals
+def get_journals(db: Session = Depends(get_db), p: str = ""):  # noqa: B008
+
+    journals = db.query(Journal)
+    if p:
+        journals = db.query(Journal).filter(Journal.title.ilike("p"))
+    return journals.all
 
 
 @router.post("/journals")
@@ -26,34 +29,45 @@ def create_journal(journal: JournalCreate, db: Session = Depends(get_db)):  # no
 
     return {"message": "Journal created"}
 
+
 @router.put("/journal/{journal_id}")
-def change_journal(journal_id:int,journal:JournalCreate,db:Session =Depends(get_db)):
-    modified_journal = db.query(Journal).filter(Journal.journal_id == journal_id).first()
+def change_journal(
+    journal_id: int, journal: JournalCreate, db: Session = Depends(get_db)
+):
+    modified_journal = (
+        db.query(Journal).filter(Journal.journal_id == journal_id).first()
+    )
     if not modified_journal:
         raise HTTPException(status_code=404, detail="Journal not found")
-        
-    modified_journal.title= journal.title
-    modified_journal.content= journal.content
-    modified_journal.mood= journal.mood
-    modified_journal.img= journal.img
-    
+
+    modified_journal.title = journal.title
+    modified_journal.content = journal.content
+    modified_journal.mood = journal.mood
+    modified_journal.img = journal.img
+
     db.commit()
-    return{"message":"Modified Successfully"}
+    return {"message": "Modified Successfully"}
+
+
 @router.patch("/journal/{journal_id}")
-def modify_journal(journal_id:int,journal:JournalUpdate,db:Session=Depends(get_db)):
-    modified_entry= db.query(Journal).filter(Journal.journal_id==journal_id).first()
+def modify_journal(
+    journal_id: int, journal: JournalUpdate, db: Session = Depends(get_db)
+):
+    modified_entry = db.query(Journal).filter(Journal.journal_id == journal_id).first()
     if not modified_entry:
-            raise HTTPException(status_code=404, detail="Entry not found")
+        raise HTTPException(status_code=404, detail="Entry not found")
     updates = journal.model_dump(exclude_unset=True)
-    for field,value in updates.items():
-         setattr(modified_entry,field,value)
+    for field, value in updates.items():
+        setattr(modified_entry, field, value)
     db.commit()
-    return{"message":"Modified Successfully"}
+    return {"message": "Modified Successfully"}
+
+
 @router.delete("/journal/{journal_id}")
-def drop_entry(journal_id:int,db:Session=Depends(get_db)):
-     selected_entry=db.query(Journal).filter(Journal.journal_id==journal_id).first()
-     if not selected_entry:
-                 raise HTTPException(status_code=404, detail="Entry not found")
-     db.delete(selected_entry)
-     db.commit()
-     return{"message":"Deleted Successfully"}
+def drop_entry(journal_id: int, db: Session = Depends(get_db)):
+    selected_entry = db.query(Journal).filter(Journal.journal_id == journal_id).first()
+    if not selected_entry:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    db.delete(selected_entry)
+    db.commit()
+    return {"message": "Deleted Successfully"}

@@ -18,11 +18,14 @@ class JournalResponse(BaseModel):
     mood: int
     img: str
     created_at: datetime
+
+
 class JournalUpdate(BaseModel):
     title: str | None = None
     content: str | None = None
     mood: int | None = None
     img: str | None = None
+
 
 class MoodCreate(BaseModel):
     mood: int

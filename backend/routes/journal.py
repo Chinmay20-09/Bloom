@@ -4,10 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 router = APIRouter()
+DB_DEPENDENCY = Depends(get_db)
 
 
 @router.get("/journals", response_model=list[JournalResponse])
-def get_journals(db: Session = Depends(get_db), p: str = Query(default="")):  # noqa: B008
+def get_journals(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     if p:
         journals = db.query(Journal).filter(Journal.title.ilike(f"%{p}%")).all()
     else:
@@ -16,7 +17,7 @@ def get_journals(db: Session = Depends(get_db), p: str = Query(default="")):  # 
 
 
 @router.post("/journals")
-def create_journal(journal: JournalCreate, db: Session = Depends(get_db)):  # noqa: B008
+def create_journal(journal: JournalCreate, db: Session = DB_DEPENDENCY):
     new_journal = Journal(
         title=journal.title,
         content=journal.content,
@@ -32,7 +33,7 @@ def create_journal(journal: JournalCreate, db: Session = Depends(get_db)):  # no
 
 @router.put("/journal/{journal_id}")
 def change_journal(
-    journal_id: int, journal: JournalCreate, db: Session = Depends(get_db)
+    journal_id: int, journal: JournalCreate, db: Session = DB_DEPENDENCY
 ):
     modified_journal = (
         db.query(Journal).filter(Journal.journal_id == journal_id).first()
@@ -51,7 +52,7 @@ def change_journal(
 
 @router.patch("/journal/{journal_id}")
 def modify_journal(
-    journal_id: int, journal: JournalUpdate, db: Session = Depends(get_db)
+    journal_id: int, journal: JournalUpdate, db: Session = DB_DEPENDENCY
 ):
     modified_entry = db.query(Journal).filter(Journal.journal_id == journal_id).first()
     if not modified_entry:
@@ -64,7 +65,7 @@ def modify_journal(
 
 
 @router.delete("/journal/{journal_id}")
-def drop_entry(journal_id: int, db: Session = Depends(get_db)):
+def drop_entry(journal_id: int, db: Session = DB_DEPENDENCY):
     selected_entry = db.query(Journal).filter(Journal.journal_id == journal_id).first()
     if not selected_entry:
         raise HTTPException(status_code=404, detail="Entry not found")

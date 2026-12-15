@@ -1,12 +1,13 @@
 import pytest
+import sqlalchemy as sa
 from app.database import (
     Base,
     get_db,
-    override_db,
-    test_engine,
 )
 from fastapi.testclient import TestClient
 from main import app
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 input_data = {
     "title": "My day",
@@ -24,23 +25,33 @@ modified_input_data = {
 
 @pytest.fixture
 def client():
-    # 1. Create fresh tables
     Base.metadata.create_all(bind=test_engine)
 
-    # 2. Replace production DB dependency
     app.dependency_overrides[get_db] = override_db
 
-    # 3. Create test client
     with TestClient(app) as test_client:
         try:
-            # 4. Give the client to the test
             yield test_client
         finally:
-            # 5. Remove dependency override
             app.dependency_overrides.pop(get_db, None)
-
-            # 6. Delete test tables
             Base.metadata.drop_all(bind=test_engine)
+
+
+def override_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+test_engine = sa.create_engine(
+    "sqlite://",
+    echo=True,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSessionLocal = sessionmaker(test_engine)
 
 
 def create_journal(client):

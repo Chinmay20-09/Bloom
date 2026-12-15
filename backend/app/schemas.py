@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 from pydantic import BaseModel, ConfigDict
 
@@ -29,6 +29,7 @@ class JournalUpdate(BaseModel):
 
 class MoodCreate(BaseModel):
     mood: int
+    mood_date: date
 
 
 class MoodResponse(BaseModel):
@@ -36,3 +37,4 @@ class MoodResponse(BaseModel):
     mood_id: int
     mood: int
     created_at: datetime
+    mood_date: date

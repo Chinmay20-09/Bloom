@@ -58,7 +58,7 @@ Health data for the plant and wellness features is stored in the browser with `l
 ## Journal
 
 - **Page name:** Journal
-- **Route:** `/journal`
+- **Route:** `/journals`
 - **Purpose:** Lets the user write and read personal reflections.
 - **Main features:**
   - Form with title, content, and a 1–5 mood select.
@@ -74,7 +74,7 @@ Health data for the plant and wellness features is stored in the browser with `l
 ## Mood Tracker
 
 - **Page name:** Mood Tracker
-- **Route:** `/mood`
+- **Route:** `/moods`
 - **Purpose:** Lets the user record how they feel today without judgement.
 - **Main features:**
   - Six mood buttons (Happy, Calm, Excited, Sad, Anxious, Stressed).

@@ -1,6 +1,7 @@
-import type { GrowthActivity, PlantGrowthState, PlantStage, PlantStageConfig } from '../types/plant'
+import { STORAGE_KEYS } from '../config/appConfig'
+import type { GrowthActivity, GrowthActivityType, PlantGrowthState, PlantStage, PlantStageConfig } from '../types/plant'
 
-const STORAGE_KEY = 'bloom-plant-growth-v1'
+const STORAGE_KEY = STORAGE_KEYS.growth
 
 export const GROWTH_POINT_VALUES = {
   mood: 5,
@@ -21,8 +22,11 @@ export const PLANT_STAGES: PlantStageConfig[] = [
 
 export const DAILY_POINT_LIMIT = 30
 
-function todayKey() {
-  return new Intl.DateTimeFormat('en-CA').format(new Date())
+export function getCurrentDateKey(date = new Date()) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 export function getEmptyGrowthState(): PlantGrowthState {
@@ -33,19 +37,65 @@ export function loadPlantGrowth(): PlantGrowthState {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (!saved) return getEmptyGrowthState()
-    const parsed = JSON.parse(saved) as PlantGrowthState
-    return {
-      totalPoints: typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0,
-      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
-      milestonesReached: Array.isArray(parsed.milestonesReached) ? parsed.milestonesReached : [1],
+    const parsed: unknown = JSON.parse(saved)
+    if (!parsed || typeof parsed !== 'object') return getEmptyGrowthState()
+    const stored = parsed as Partial<PlantGrowthState>
+    const activities = Array.isArray(stored.activities)
+      ? stored.activities.filter(isGrowthActivity)
+      : []
+    const totalPoints = typeof stored.totalPoints === 'number' && Number.isFinite(stored.totalPoints)
+      ? Math.max(0, Math.floor(stored.totalPoints))
+      : 0
+    const milestonesReached = Array.isArray(stored.milestonesReached)
+      ? stored.milestonesReached.filter(isPlantStage)
+      : []
+    for (const stage of PLANT_STAGES) {
+      if (stage.minPoints <= totalPoints && !milestonesReached.includes(stage.stage)) {
+        milestonesReached.push(stage.stage)
+      }
     }
-  } catch {
+
+    return {
+      totalPoints,
+      activities,
+      milestonesReached: milestonesReached.length ? milestonesReached : [1],
+    }
+  } catch (error) {
+    console.warn('Unable to load BLOOM plant growth from local storage.', error)
     return getEmptyGrowthState()
   }
 }
 
+function isPlantStage(value: unknown): value is PlantStage {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5
+}
+
+function isGrowthActivity(value: unknown): value is GrowthActivity {
+  if (!value || typeof value !== 'object') return false
+  const activity = value as Partial<GrowthActivity>
+  return (
+    typeof activity.id === 'string' &&
+    typeof activity.label === 'string' &&
+    typeof activity.date === 'string' &&
+    typeof activity.createdAt === 'string' &&
+    typeof activity.points === 'number' &&
+    Number.isFinite(activity.points) &&
+    activity.points >= 0 &&
+    (activity.type === 'mood' ||
+      activity.type === 'journal' ||
+      activity.type === 'habit' ||
+      activity.type === 'water' ||
+      activity.type === 'sleep' ||
+      activity.type === 'activity')
+  )
+}
+
 export function savePlantGrowth(state: PlantGrowthState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch (error) {
+    throw new Error('Unable to save BLOOM plant growth in this browser.', { cause: error })
+  }
 }
 
 export function getPlantStage(points: number): PlantStageConfig {
@@ -63,25 +113,28 @@ export function getStageProgress(points: number) {
   return { percentage: Math.round((current / span) * 100), current, total: span, remaining: Math.max(0, (end ?? start) + 1 - points) }
 }
 
-function pointsEarnedToday(state: PlantGrowthState) {
-  const today = todayKey()
+function pointsEarnedToday(state: PlantGrowthState, today: string) {
   return state.activities.filter(activity => activity.date === today).reduce((sum, activity) => sum + activity.points, 0)
 }
 
 export function rewardGrowthActivity(
   state: PlantGrowthState,
-  type: GrowthActivity['type'],
+  type: GrowthActivityType,
   label: string,
   eligibilityKey: string,
 ): { state: PlantGrowthState; awarded: number } {
-  const today = todayKey()
-  const uniqueId = `${type}:${eligibilityKey}:${today}`
-  if (state.activities.some(activity => activity.id === uniqueId)) return { state, awarded: 0 }
+  const today = getCurrentDateKey()
+  const uniqueId = `${type}:${type === 'habit' ? eligibilityKey : 'daily'}:${today}`
+  if (!eligibilityKey.trim()) throw new Error('A growth activity needs an eligibility key.')
+  const alreadyRecorded = state.activities.some(activity =>
+    activity.type === type &&
+    activity.date === today &&
+    (type !== 'habit' || activity.id === uniqueId),
+  )
+  if (alreadyRecorded) return { state, awarded: 0 }
 
   const points = GROWTH_POINT_VALUES[type]
-  const remainingToday = Math.max(0, DAILY_POINT_LIMIT - pointsEarnedToday(state))
-  if (remainingToday <= 0) return { state, awarded: 0 }
-
+  const remainingToday = Math.max(0, DAILY_POINT_LIMIT - pointsEarnedToday(state, today))
   const awarded = Math.min(points, remainingToday)
   const activity: GrowthActivity = {
     id: uniqueId,

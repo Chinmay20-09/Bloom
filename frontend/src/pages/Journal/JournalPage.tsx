@@ -1,4 +1,70 @@
 import { PageHeader } from '../../components/common/PageHeader'
+import { useState, type FormEvent } from 'react'
+import { DEFAULT_JOURNAL_MOOD, JOURNAL_FEELING_OPTIONS, JOURNAL_LIMITS } from '../../config/appConfig'
+import { createJournalEntry, getGrowthData, getJournalEntries } from '../../services/dataService'
+import type { JournalEntry, JournalMoodValue } from '../../types'
+
 export function JournalPage() {
-  return <><PageHeader eyebrow="Reflect" title="Journal" description="Make room for your thoughts, experiences, and moments of gratitude." /><div className="rounded-[2rem] bg-white p-8 shadow-[0_10px_35px_rgba(52,72,60,0.06)]"><p className="text-dark-text/50">Your journal entries will live here.</p></div></>
+  const [entries, setEntries] = useState<JournalEntry[]>(() => getJournalEntries())
+  const [growthPoints, setGrowthPoints] = useState(() => getGrowthData().state.totalPoints)
+  const [title, setTitle] = useState('')
+  const [content, setContent] = useState('')
+  const [mood, setMood] = useState<JournalMoodValue>(DEFAULT_JOURNAL_MOOD)
+  const [isSaving, setIsSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const saveEntry = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setIsSaving(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const result = createJournalEntry({ title, content, mood })
+      setEntries(result.entries)
+      setGrowthPoints(result.growth.totalPoints)
+      setTitle('')
+      setContent('')
+      setNotice(
+        result.growthError
+          ? `Your reflection has been saved, but growth could not be updated: ${result.growthError}`
+          : result.awarded > 0
+            ? 'Your reflection has been saved and helped your little plant grow.'
+            : 'Your reflection has been saved.',
+      )
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save your journal entry.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <>
+      <PageHeader eyebrow="Reflect" title="Journal" description="Make room for your thoughts, experiences, and moments of gratitude." />
+      <form onSubmit={saveEntry} className="rounded-[2rem] border border-leaf-green/10 bg-white p-5 shadow-[0_10px_35px_rgba(52,79,59,0.06)] sm:p-7">
+        <h2 className="font-serif text-xl font-semibold text-dark-text">A little space for your thoughts</h2>
+        <label htmlFor="journal-title" className="mt-5 block text-sm font-medium text-dark-text">Entry title</label>
+        <input id="journal-title" required maxLength={JOURNAL_LIMITS.titleMaxLength} value={title} onChange={event => setTitle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-forest-green/15 px-3 text-dark-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-green/40" />
+        <label htmlFor="journal-content" className="mt-4 block text-sm font-medium text-dark-text">What would you like to remember?</label>
+        <textarea id="journal-content" required maxLength={JOURNAL_LIMITS.contentMaxLength} rows={6} value={content} onChange={event => setContent(event.target.value)} className="mt-2 w-full resize-y rounded-xl border border-forest-green/15 p-3 text-dark-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-green/40" />
+        <label htmlFor="journal-mood" className="mt-4 block text-sm font-medium text-dark-text">How did this moment feel?</label>
+        <select id="journal-mood" value={mood} onChange={event => setMood(Number(event.target.value) as JournalMoodValue)} className="mt-2 min-h-11 rounded-xl border border-forest-green/15 bg-white px-3 text-dark-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf-green/40">
+          {JOURNAL_FEELING_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={isSaving} className="min-h-11 rounded-full bg-forest-green px-5 text-sm font-semibold text-white transition-colors hover:bg-leaf-green disabled:cursor-wait disabled:opacity-60">{isSaving ? 'Saving…' : 'Save reflection'}</button>
+          <p aria-live="polite" className="text-sm text-leaf-green">{notice}</p>
+        </div>
+        {error && <p role="alert" className="mt-3 text-sm text-forest-green">{error}</p>}
+      </form>
+
+      <section className="mt-8">
+        <h2 className="mb-4 font-serif text-xl font-semibold text-dark-text">Recent reflections</h2>
+        {entries.length ? <div className="grid gap-3 md:grid-cols-2">{entries.map(entry => <article key={entry.id} className="rounded-[1.5rem] border border-leaf-green/10 bg-pale-mint/35 p-5"><h3 className="font-serif text-lg font-semibold text-dark-text">{entry.title}</h3><time className="mt-1 block text-xs text-muted-text" dateTime={entry.createdAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(entry.createdAt))}</time><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-dark-text/80">{entry.content}</p></article>)}</div> : <p className="rounded-2xl border border-dashed border-leaf-green/20 bg-white px-5 py-8 text-center text-sm text-muted-text">Your reflections will find a home here.</p>}
+      </section>
+      <p className="mt-6 text-sm text-muted-text">Every entry is enough. Your plant can grow from one journal entry each day, at your own pace.</p>
+      <span className="sr-only" aria-live="polite">{growthPoints} growth points</span>
+    </>
+  )
 }

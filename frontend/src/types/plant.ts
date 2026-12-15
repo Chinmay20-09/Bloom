@@ -22,3 +22,5 @@ export interface PlantGrowthState {
   activities: GrowthActivity[]
   milestonesReached: PlantStage[]
 }
+
+export type GrowthActivityType = GrowthActivity['type']

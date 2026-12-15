@@ -1,15 +1,17 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { PLANT_STAGES } from '../../services/plantGrowthService'
 import type { PlantStage } from '../../types/plant'
 
 interface BloomPlantProps { stage: PlantStage; size?: 'small' | 'medium' | 'large'; animate?: boolean }
 
 export function BloomPlant({ stage, size = 'medium', animate = true }: BloomPlantProps) {
   const reduceMotion = useReducedMotion()
+  const stageName = PLANT_STAGES.find(item => item.stage === stage)?.name ?? 'Seed'
   const dimensions = size === 'small' ? 'h-36 w-36' : size === 'large' ? 'h-72 w-72 sm:h-80 sm:w-80' : 'h-52 w-52 sm:h-60 sm:w-60'
   const leafAnimation = reduceMotion || !animate ? {} : { initial: { scale: 0, opacity: 0 }, animate: { scale: 1, opacity: 1 }, transition: { type: 'spring' as const, stiffness: 110, damping: 14 } }
 
   return (
-    <svg viewBox="0 0 320 320" className={dimensions} role="img" aria-label={`BLOOM plant at stage ${stage}`}>
+    <svg viewBox="0 0 320 320" className={dimensions} role="img" aria-label={`BLOOM plant, ${stageName} stage`}>
       <defs>
         <linearGradient id={`pot-${stage}-${size}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#B69A7F" /><stop offset="1" stopColor="#92765C" /></linearGradient>
         <linearGradient id={`leaf-${stage}-${size}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#8CAF82" /><stop offset="1" stopColor="#587F58" /></linearGradient>

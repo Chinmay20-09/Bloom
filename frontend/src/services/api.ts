@@ -30,31 +30,50 @@ export async function FetchMood(){
     return response.json()
 }
 
-export async function createJournal(title: Text,content: Text,mood: number,img: Text){
-    const response = await fetch(`${API_URL}/journals`, {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ title,content,mood,img }),
-})
+export interface JournalEntry {
+    journal_id: number
+    title: string
+    content: string
+    mood: number
+    img: string
+    created_at: string
+}
+
+export async function createJournal(title: string, content: string, mood: number, img: string) {
+    let response: Response
+    try {
+        response = await fetch(`${API_URL}/journals`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ title, content, mood, img }),
+        })
+    } catch (error) {
+        throw new Error('Unable to reach the local journal service. Start the backend and try again.', { cause: error })
+    }
 
 if (!response.ok) {
-    throw new Error('Failed to save mood')
+    throw new Error('Failed to save journal entry')
 }
 
 return response.json()
 }
 
-export async function fetchJournal(){
-    const response = await fetch(`${API_URL}/journals`,{
-        method: 'Get',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-    })
+export async function fetchJournal(): Promise<JournalEntry[]> {
+    let response: Response
+    try {
+        response = await fetch(`${API_URL}/journals`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+    } catch (error) {
+        throw new Error('Unable to reach the local journal service. Start the backend and try again.', { cause: error })
+    }
     if (!response.ok) {
-        throw new Error('Failed to save mood')
+        throw new Error('Failed to load journal entries')
     }
 
     return response.json()

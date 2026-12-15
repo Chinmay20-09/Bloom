@@ -1,11 +1,13 @@
 export const bloomTheme = {
   colors: {
-    warmIvory: '#F7F5EF',
-    softSage: '#A9BBA5',
-    forestGreen: '#34483C',
-    lavender: '#E8E3F0',
-    peach: '#F1DDD3',
-    darkText: '#27362E',
+    sageGreen: '#A8BFA3',
+    leafGreen: '#6F956C',
+    forestGreen: '#344F3B',
+    warmCream: '#F7F5EB',
+    softPeach: '#F2D8C8',
+    paleMint: '#E2EEE2',
+    earthBrown: '#A58B70',
+    darkText: '#293B30',
     white: '#FFFFFF',
   },
 } as const

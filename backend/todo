@@ -7,8 +7,8 @@
 [✔] Implement GET — retrieve journals
 [✔] Implement PUT/PATCH — edit journal
 [✔] Implement DELETE — delete journal
-[ ] Implement journal search
-[ ] Write tests for all journal endpoints
+[✔] Implement journal search
+[✔] Write tests for all journal endpoints
 
 2. Mood Tracker
 [✔] Create Mood database model

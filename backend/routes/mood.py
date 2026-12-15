@@ -18,7 +18,7 @@ def create_mood(mood: MoodCreate, db: Session = Depends(get_db)):  # noqa: B008
     return {"message": "Mood added successfully"}
 
 
-@router.get("/journals", response_model=list[MoodResponse])
+@router.get("/moods", response_model=list[MoodResponse])
 def get_journals(db: Session = Depends(get_db)):  # noqa: B008
     journals = db.query(Mood).all()
     return journals

@@ -1,28 +1,123 @@
+import pytest
+from app.database import (
+    Base,
+    get_db,
+    override_db,
+    test_engine,
+)
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)
 input_data = {
     "title": "My day",
     "content": "Today was productive.",
     "mood": 4,
     "img": "image.jpg",
 }
+modified_input_data = {
+    "title": "My day",
+    "content": "Today was happy",
+    "mood": 2,
+    "img": "image.jpg",
+}
 
 
-def test_get_journals():
-    response = client.get("/journals")
+@pytest.fixture
+def client():
+    # 1. Create fresh tables
+    Base.metadata.create_all(bind=test_engine)
 
-    assert response.status_code == 200
+    # 2. Replace production DB dependency
+    app.dependency_overrides[get_db] = override_db
+
+    # 3. Create test client
+    with TestClient(app) as test_client:
+        try:
+            # 4. Give the client to the test
+            yield test_client
+        finally:
+            # 5. Remove dependency override
+            app.dependency_overrides.pop(get_db, None)
+
+            # 6. Delete test tables
+            Base.metadata.drop_all(bind=test_engine)
 
 
-def test_post_journals():
+def create_journal(client):
     response = client.post("/journals", json=input_data)
     assert response.status_code == 200
 
 
-def test_complete_flow():
-    test_post_journals()
+def get_journal_id(client):
+    response = client.get("/journals", params={"p": "My day"})
+    assert response.status_code == 200
+
+    journals = response.json()
+    assert len(journals) > 0
+
+    return journals[0]["journal_id"]
+
+
+def test_put_journal(client):
+    # Create journal
+    create_journal(client)
+    journal_id = get_journal_id(client)
+
+    # Store original creation timestamp
     response = client.get("/journals")
     journals = response.json()
-    assert any(journal["title"] == "My day" for journal in journals)
+    original = next(j for j in journals if j["journal_id"] == journal_id)
+    original_created_at = original["created_at"]
+
+    # PUT request
+    response = client.put(
+        f"/journal/{journal_id}",
+        json=modified_input_data,
+    )
+    assert response.status_code == 200
+
+    # Verify updated journal
+    response = client.get("/journals")
+    assert response.status_code == 200
+    journals = response.json()
+
+    updated = next(j for j in journals if j["journal_id"] == journal_id)
+
+    assert updated["title"] == "My day"
+    assert updated["content"] == "Today was happy"
+    assert updated["mood"] == 2
+    assert updated["img"] == "image.jpg"
+
+    # Verify creation timestamp remains unchanged
+    assert updated["created_at"] == original_created_at
+
+
+def test_patch_journal(client):
+    create_journal(client)
+    journal_id = get_journal_id(client)
+
+    response = client.patch(
+        f"/journal/{journal_id}",
+        json={"mood": 4},
+    )
+    assert response.status_code == 200
+
+    response = client.get("/journals")
+    journals = response.json()
+
+    updated = next(j for j in journals if j["journal_id"] == journal_id)
+
+    assert updated["mood"] == 4
+    assert updated["content"] == "Today was productive."
+
+
+def test_delete_journal(client):
+    create_journal(client)
+    journal_id = get_journal_id(client)
+
+    response = client.delete(f"/journal/{journal_id}")
+    assert response.status_code == 200
+
+    response = client.get("/journals")
+    assert response.status_code == 200
+    assert response.json() == []

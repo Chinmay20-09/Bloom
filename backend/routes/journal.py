@@ -1,18 +1,18 @@
 from app.database import Journal, get_db
 from app.schemas import JournalCreate, JournalResponse, JournalUpdate
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 
 
 @router.get("/journals", response_model=list[JournalResponse])
-def get_journals(db: Session = Depends(get_db), p: str = ""):  # noqa: B008
-
-    journals = db.query(Journal)
+def get_journals(db: Session = Depends(get_db), p: str = Query(default="")):  # noqa: B008
     if p:
-        journals = db.query(Journal).filter(Journal.title.ilike("p"))
-    return journals.all
+        journals = db.query(Journal).filter(Journal.title.ilike(f"%{p}%")).all()
+    else:
+        journals = db.query(Journal).all()
+    return journals
 
 
 @router.post("/journals")

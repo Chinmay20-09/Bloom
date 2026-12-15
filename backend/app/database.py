@@ -2,6 +2,7 @@ import datetime
 
 import sqlalchemy as sa
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 class Base(DeclarativeBase):
@@ -9,6 +10,12 @@ class Base(DeclarativeBase):
 
 
 engine = sa.create_engine("sqlite:///../backend/Bloom.db", echo=True)
+test_engine = sa.create_engine(
+    "sqlite://",
+    echo=True,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 
 
 class Journal(Base):
@@ -34,9 +41,15 @@ if __name__ == "__main__":
     Base.metadata.create_all(bind=engine)
 
 SessionLocal = sessionmaker(engine)
+TestingSessionLocal = sessionmaker(test_engine)
 
-with SessionLocal() as session:
-    session.commit()
+
+def override_db():
+    db = TestingSessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def get_db():

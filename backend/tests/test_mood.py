@@ -13,6 +13,7 @@ input_data_1 = {"mood_id": 1, "mood": 3, "mood_date": "2026-12-15"}
 modified_input_data = {"mood_id": 2, "mood": 2, "mood_date": "2026-12-15"}
 input_data_2 = {"mood_id": 1, "mood": 4, "mood_date": "2026-12-16"}
 
+
 @pytest.fixture
 def client():
     Base.metadata.create_all(bind=test_engine)
@@ -49,6 +50,7 @@ def create_moods(client):
     assert response.status_code == 200
     response = client.post("/moods", json=modified_input_data)
     assert response.status_code == 200
+
 
 def test_post_moods(client):
     create_moods(client)

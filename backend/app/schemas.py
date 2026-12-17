@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
 
@@ -38,3 +38,33 @@ class MoodResponse(BaseModel):
     mood: int
     created_at: datetime
     mood_date: date
+
+
+class HabitCreate(BaseModel):
+    title: str
+    details: str
+    frequency:str
+
+
+class HabitResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    habit_id: int
+    title: str
+    details: str
+    created_at: datetime
+    streak: str
+
+
+class HabitUpdate(BaseModel):
+    title: str | None = None
+    details: str | None = None
+    frequency: str
+
+class HabitCompletionCreate(BaseModel):
+    completed_date: date
+    habit_id: int
+
+class HabitCompletionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    habit_id: int
+    completed_date: date

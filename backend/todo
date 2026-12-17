@@ -20,16 +20,16 @@
 
 3. Habits — Backend TODO
 
-- [ ] Create Habit database model
-- [ ] Create HabitCompletion database model
-- [ ] Create Habit schemas (HabitCreate, HabitUpdate, HabitResponse)
-- [ ] Implement habit creation (POST)
-- [ ] Implement habit retrieval (GET all and by ID)
-- [ ] Implement habit editing (PUT and PATCH)
-- [ ] Implement habit deletion (DELETE)
+- [✔] Create Habit database model
+- [✔] Create HabitCompletion database model
+- [✔] Create Habit schemas (HabitCreate, HabitUpdate, HabitResponse)
+- [✔] Implement habit creation (POST)
+- [✔] Implement habit retrieval (GET all and by ID)
+- [✔] Implement habit editing (PUT and PATCH)
+- [✔] Implement habit deletion (DELETE)
 - [ ] Implement daily habit completion tracking
-- [ ] Prevent duplicate completion of the same habit on the same day
-- [ ] Retrieve habit completion history
+- [✔] Prevent duplicate completion of the same habit on the same day
+- [✔] Retrieve habit completion history
 - [ ] Calculate current and longest streaks
 - [ ] Write tests for all habit endpoints
 

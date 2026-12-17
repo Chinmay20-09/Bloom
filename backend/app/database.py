@@ -1,6 +1,7 @@
 import datetime
 
 import sqlalchemy as sa
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -32,6 +33,20 @@ class Mood(Base):
         sa.Date,
         nullable=False,
     )
+
+
+class Habit(Base):
+    __tablename__ = "Habits"
+    habit_id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(nullable=False)
+    details: Mapped[str] = mapped_column(nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
+    frequency: Mapped[str] = mapped_column(nullable=False)
+
+class Habitcomplete(Base):
+    __tablename__="HabitStreak"
+    habit_id:Mapped[int]=mapped_column(ForeignKey(Habit.habit_id),primary_key=True)
+    completed_date:Mapped[datetime.date] = mapped_column(sa.Date,nullable=False)
 
 
 Base.metadata.create_all(bind=engine)

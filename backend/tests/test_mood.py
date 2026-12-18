@@ -9,9 +9,9 @@ from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-input_data_1 = {"mood_id": 1, "mood": 3, "mood_date": "2026-12-15"}
-modified_input_data = {"mood_id": 2, "mood": 2, "mood_date": "2026-12-15"}
-input_data_2 = {"mood_id": 1, "mood": 4, "mood_date": "2026-12-16"}
+input_data_1 = {"mood_id": 1, "mood": "happy", "mood_date": "2026-12-15"}
+modified_input_data = {"mood_id": 2, "mood": "sad", "mood_date": "2026-12-15"}
+input_data_2 = {"mood_id": 1, "mood": "anxiety", "mood_date": "2026-12-16"}
 
 
 @pytest.fixture
@@ -71,7 +71,7 @@ def test_get_all_moods(client):
     moods = response.json()
 
     assert len(moods) == 2
-    assert {m["mood"] for m in moods} == {2, 3}
+    assert {m["mood"] for m in moods} == {"sad", "happy"}
 
 
 def test_get_daily_moods(client):
@@ -83,7 +83,7 @@ def test_get_daily_moods(client):
     moods = response.json()
 
     assert len(moods) == 1
-    assert moods[0]["mood"] == 2
+    assert moods[0]["mood"] == "sad"
 
 
 def test_get_moods_by_date(client):
@@ -98,4 +98,4 @@ def test_get_moods_by_date(client):
     moods = response.json()
 
     assert len(moods) == 2
-    assert {m["mood"] for m in moods} == {2, 3}
+    assert {m["mood"] for m in moods} == {"sad", "happy"}

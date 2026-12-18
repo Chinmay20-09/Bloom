@@ -18,7 +18,7 @@
 [✔] Support date-wise mood retrieval
 [✔] Write tests for mood endpoints
 
-3. Habits 
+3. Habits
 [✔] Create Habit database model
 [✔] Create HabitCompletion database model
 [✔] Create Habit schemas (HabitCreate, HabitUpdate, HabitResponse)
@@ -26,7 +26,7 @@
 [✔] Implement habit retrieval (GET all and by ID)
 [✔] Implement habit editing (PUT and PATCH)
 [✔] Implement habit deletion (DELETE)
-[ ] Implement daily habit completion tracking
+[✔] Implement daily habit completion tracking
 [✔] Prevent duplicate completion of the same habit on the same day
 [✔] Retrieve habit completion history
 [ ] Calculate current and longest streaks

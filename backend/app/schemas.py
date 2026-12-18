@@ -28,14 +28,16 @@ class JournalUpdate(BaseModel):
 
 
 class MoodCreate(BaseModel):
-    mood: int
+    mood: str
+    secondary_mood: str
     mood_date: date
 
 
 class MoodResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     mood_id: int
-    mood: int
+    mood: str
+    secondary_mood: str
     created_at: datetime
     mood_date: date
 
@@ -43,7 +45,7 @@ class MoodResponse(BaseModel):
 class HabitCreate(BaseModel):
     title: str
     details: str
-    frequency:str
+    frequency: str
 
 
 class HabitResponse(BaseModel):
@@ -52,17 +54,17 @@ class HabitResponse(BaseModel):
     title: str
     details: str
     created_at: datetime
-    streak: str
 
 
 class HabitUpdate(BaseModel):
     title: str | None = None
     details: str | None = None
-    frequency: str
+    frequency: str | None = None
+
 
 class HabitCompletionCreate(BaseModel):
     completed_date: date
-    habit_id: int
+
 
 class HabitCompletionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

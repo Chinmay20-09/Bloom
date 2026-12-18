@@ -1,6 +1,13 @@
-from app.database import Habit, get_db,Habitcomplete
-from app.schemas import HabitCreate, HabitResponse, HabitUpdate , HabitCompletionCreate,HabitCompletionResponse
+from app.database import Habit, Habitcomplete, get_db
+from app.schemas import (
+    HabitCompletionCreate,
+    HabitCompletionResponse,
+    HabitCreate,
+    HabitResponse,
+    HabitUpdate,
+)
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -19,9 +26,7 @@ def get_habits(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
 @router.post("/habits")
 def create_habit(habit: HabitCreate, db: Session = DB_DEPENDENCY):
     new_habit = Habit(
-        title=habit.title,
-        details=habit.details,
-        frequency=habit.frequency
+        title=habit.title, details=habit.details, frequency=habit.frequency
     )
 
     db.add(new_habit)
@@ -32,13 +37,13 @@ def create_habit(habit: HabitCreate, db: Session = DB_DEPENDENCY):
 
 @router.put("/habit/{habit_id}")
 def change_habit(habit_id: int, habit: HabitCreate, db: Session = DB_DEPENDENCY):
-    modified_habit = db.query(Habit.habit_id == habit_id).first()
+    modified_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
     if not modified_habit:
         raise HTTPException(status_code=404, detail="habit not found")
 
     modified_habit.title = habit.title
     modified_habit.details = habit.details
-    modified_habit.frequency=habit.frequency
+    modified_habit.frequency = habit.frequency
 
     db.commit()
     return {"message": "Modified Successfully"}
@@ -65,19 +70,47 @@ def drop_entry(habit_id: int, db: Session = DB_DEPENDENCY):
     db.commit()
     return {"message": "Deleted Successfully"}
 
+
 @router.post("/habit/{habit_id}/streak")
-def add_streak(habit_id:int,db:Session=DB_DEPENDENCY):
-    selected_habit=db.query(Habit).filter(Habit.habit_id == habit_id).first()
+def add_streak(
+    habit_id: int,
+    completion: HabitCompletionCreate,
+    db: Session = DB_DEPENDENCY,
+):
+    selected_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
+
     if not selected_habit:
         raise HTTPException(status_code=404, detail="Entry not found")
-    streak=Habitcomplete(
-        id=Habitcomplete.habit_id)
+
+    streak = Habitcomplete(
+        habit_id=habit_id,
+        completed_date=completion.completed_date,
+    )
+
     db.add(streak)
-    db.commit()
-    return{"message":"Streak added Successfully"}
-@router.get("/habit/{habit_id}/streak")
-def get_streak(habit_id:int,db:Session=DB_DEPENDENCY):
-    selected_habit=db.query(Habit).filter(Habit.habit_id == habit_id).first()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Habit already completed on this date",
+        )
+
+    return {"message": "Streak added Successfully"}
+
+
+@router.get("/habit/{habit_id}/history")
+def get_streak(habit_id: int, db: Session = DB_DEPENDENCY):
+    selected_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
     if not selected_habit:
         raise HTTPException(status_code=404, detail="Entry not found")
-    db.query(Habitcomplete).filter(Habitcomplete.habit_id==habit_id).all()
+    return db.query(Habitcomplete).filter(Habitcomplete.habit_id == habit_id).all()
+
+
+@router.get("/habit/{habit_id}/streak")
+def current_streak(habit_id: int, db: Session = DB_DEPENDENCY):
+    selected_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
+    if not selected_habit:
+        raise HTTPException(status_code=404, detail="Entry not found")

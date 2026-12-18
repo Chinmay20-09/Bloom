@@ -27,7 +27,8 @@ class Mood(Base):
     __tablename__ = "moods"
 
     mood_id: Mapped[int] = mapped_column(primary_key=True)
-    mood: Mapped[int] = mapped_column(nullable=False)
+    mood: Mapped[str] = mapped_column(nullable=False)
+    secondary_mood: Mapped[str] = mapped_column(nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
     mood_date: Mapped[datetime.date] = mapped_column(
         sa.Date,
@@ -43,10 +44,19 @@ class Habit(Base):
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
     frequency: Mapped[str] = mapped_column(nullable=False)
 
+
 class Habitcomplete(Base):
-    __tablename__="HabitStreak"
-    habit_id:Mapped[int]=mapped_column(ForeignKey(Habit.habit_id),primary_key=True)
-    completed_date:Mapped[datetime.date] = mapped_column(sa.Date,nullable=False)
+    __tablename__ = "HabitStreak"
+
+    habit_id: Mapped[int] = mapped_column(
+        ForeignKey(Habit.habit_id),
+        primary_key=True,
+    )
+
+    completed_date: Mapped[datetime.date] = mapped_column(
+        sa.Date,
+        primary_key=True,
+    )
 
 
 Base.metadata.create_all(bind=engine)

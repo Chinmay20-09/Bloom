@@ -9,9 +9,9 @@ from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-input_data_1 = {"mood_id": 1, "mood": "happy", "mood_date": "2026-12-15"}
-modified_input_data = {"mood_id": 2, "mood": "sad", "mood_date": "2026-12-15"}
-input_data_2 = {"mood_id": 1, "mood": "anxiety", "mood_date": "2026-12-16"}
+input_data_1 = {"mood": "happy","secondary_mood":"amused", "mood_date": "2026-12-15"}
+modified_input_data = {"mood": "sad", "secondary_mood":"jealous","mood_date": "2026-12-15"}
+input_data_2 = { "mood": "anxiety","secondary_mood":"Joy", "mood_date": "2026-12-16"}
 
 
 @pytest.fixture
@@ -56,6 +56,8 @@ def test_post_moods(client):
     create_moods(client)
 
     response = client.get("/moods")
+    print(response.status_code)
+    print(response.json())
     assert response.status_code == 200
 
     moods = response.json()
@@ -66,6 +68,8 @@ def test_get_all_moods(client):
     create_moods(client)
 
     response = client.get("/moods", params={"view": "all"})
+    print(response.status_code)
+    print(response.json())
     assert response.status_code == 200
 
     moods = response.json()
@@ -78,6 +82,8 @@ def test_get_daily_moods(client):
     create_moods(client)
 
     response = client.get("/moods", params={"view": "daily"})
+    print(response.status_code)
+    print(response.json())
     assert response.status_code == 200
 
     moods = response.json()
@@ -93,6 +99,8 @@ def test_get_moods_by_date(client):
         "/moods",
         params={"date_filter": "2026-12-15"},
     )
+    print(response.status_code)
+    print(response.json())
     assert response.status_code == 200
 
     moods = response.json()

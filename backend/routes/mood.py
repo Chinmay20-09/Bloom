@@ -18,7 +18,7 @@ def create_mood(mood: MoodCreate, db: Session = DB_DEPENDENCY):
 
     new_mood = Mood(
         mood=mood.mood,
-        secoundary_mood=mood.secondary_mood,
+        secondary_mood=mood.secondary_mood,
         mood_date=mood.mood_date,
     )
     db.add(new_mood)

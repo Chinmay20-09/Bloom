@@ -45,7 +45,7 @@ class MoodResponse(BaseModel):
 class HabitCreate(BaseModel):
     title: str
     details: str
-    frequency: str
+    frequency_days: list
 
 
 class HabitResponse(BaseModel):
@@ -54,12 +54,13 @@ class HabitResponse(BaseModel):
     title: str
     details: str
     created_at: datetime
+    frequency_days: list
 
 
 class HabitUpdate(BaseModel):
     title: str | None = None
     details: str | None = None
-    frequency: str | None = None
+    frequency_days: list | None = None
 
 
 class HabitCompletionCreate(BaseModel):

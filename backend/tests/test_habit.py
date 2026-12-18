@@ -48,13 +48,13 @@ def client():
 input_data = {
     "title": "Reading",
     "details": "Read 20 pages every day",
-    "frequency": "daily",
+    "frequency_days": [0, 1, 2, 3, 4, 5, 6],
 }
 
 modified_input_data = {
     "title": "Exercise",
     "details": "Exercise for 30 minutes",
-    "frequency": "weekly",
+    "frequency_days": [0, 1, 2, 4],
 }
 
 completion_data = {
@@ -107,7 +107,7 @@ def test_create_habit(client):
         habit = db.query(Habit).first()
         assert habit is not None
         assert habit.title == "Reading"
-        assert habit.frequency == "daily"
+        assert habit.frequency_days == [0, 1, 2, 3, 4, 5, 6]
 
 
 # -------------------------
@@ -167,7 +167,7 @@ def test_put_habit(client):
 
         assert habit.title == "Exercise"
         assert habit.details == "Exercise for 30 minutes"
-        assert habit.frequency == "weekly"
+        assert habit.frequency_days == [0, 1, 2, 4]
 
 
 def test_put_invalid_habit(client):

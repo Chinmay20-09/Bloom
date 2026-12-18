@@ -30,7 +30,7 @@
 [✔] Prevent duplicate completion of the same habit on the same day
 [✔] Retrieve habit completion history
 [ ] Calculate current and longest streaks
-[ ] Write tests for all habit endpoints
+[✔] Write tests for all habit endpoints
 
 4. Wellness
 [ ] Create wellness database model

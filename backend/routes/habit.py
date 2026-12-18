@@ -26,7 +26,7 @@ def get_habits(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
 @router.post("/habits")
 def create_habit(habit: HabitCreate, db: Session = DB_DEPENDENCY):
     new_habit = Habit(
-        title=habit.title, details=habit.details, frequency=habit.frequency
+        title=habit.title, details=habit.details, frequency_days=habit.frequency_days
     )
 
     db.add(new_habit)
@@ -43,7 +43,7 @@ def change_habit(habit_id: int, habit: HabitCreate, db: Session = DB_DEPENDENCY)
 
     modified_habit.title = habit.title
     modified_habit.details = habit.details
-    modified_habit.frequency = habit.frequency
+    modified_habit.frequency_days = habit.frequency_days
 
     db.commit()
     return {"message": "Modified Successfully"}

@@ -42,7 +42,7 @@ class Habit(Base):
     title: Mapped[str] = mapped_column(nullable=False)
     details: Mapped[str] = mapped_column(nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
-    frequency: Mapped[str] = mapped_column(nullable=False)
+    frequency_days: Mapped[list[int]] = mapped_column(sa.JSON, nullable=False)
 
 
 class Habitcomplete(Base):

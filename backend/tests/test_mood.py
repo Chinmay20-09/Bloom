@@ -9,9 +9,13 @@ from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-input_data_1 = {"mood": "happy","secondary_mood":"amused", "mood_date": "2026-12-15"}
-modified_input_data = {"mood": "sad", "secondary_mood":"jealous","mood_date": "2026-12-15"}
-input_data_2 = { "mood": "anxiety","secondary_mood":"Joy", "mood_date": "2026-12-16"}
+input_data_1 = {"mood": "happy", "secondary_mood": "amused", "mood_date": "2026-12-15"}
+modified_input_data = {
+    "mood": "sad",
+    "secondary_mood": "jealous",
+    "mood_date": "2026-12-15",
+}
+input_data_2 = {"mood": "anxiety", "secondary_mood": "Joy", "mood_date": "2026-12-16"}
 
 
 @pytest.fixture

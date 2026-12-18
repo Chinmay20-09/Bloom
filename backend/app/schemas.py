@@ -7,7 +7,7 @@ class JournalCreate(BaseModel):
     title: str
     content: str
     mood: int
-    img: str
+    img: str | None = None
 
 
 class JournalResponse(BaseModel):
@@ -16,7 +16,7 @@ class JournalResponse(BaseModel):
     title: str
     content: str
     mood: int
-    img: str
+    img: str | None
     created_at: datetime
 
 
@@ -30,6 +30,7 @@ class JournalUpdate(BaseModel):
 class MoodCreate(BaseModel):
     mood: str
     secondary_mood: str
+    note: str | None = None
     mood_date: date
 
 
@@ -37,7 +38,8 @@ class MoodResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     mood_id: int
     mood: str
-    secondary_mood: str
+    secondary_mood: str 
+    note: str | None
     created_at: datetime
     mood_date: date
 
@@ -52,7 +54,7 @@ class HabitResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     habit_id: int
     title: str
-    details: str
+    details: str | None
     created_at: datetime
     frequency_days: list
 

@@ -58,6 +58,8 @@ export interface JournalSaveResult {
 export interface HabitDefinition {
   id: number
   title: string
+  details?: string
+  frequencyDays?: number[]
 }
 
 export interface HabitWithCompletion extends HabitDefinition {

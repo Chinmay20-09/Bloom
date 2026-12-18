@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   resolveMoodSelection,
   type PrimaryEmotionId,
@@ -28,6 +28,14 @@ export function useMoodSelection(initial: MoodSelectionInitial = {}) {
     setSecondaryFeelingId(id)
   }
 
+  const setSelection = useCallback((
+    primaryId: PrimaryEmotionId | null,
+    secondaryId: SecondaryFeelingId | null,
+  ) => {
+    setPrimaryEmotionId(primaryId)
+    setSecondaryFeelingId(secondaryId)
+  }, [])
+
   const selection = resolveMoodSelection(primaryEmotionId, secondaryFeelingId)
 
   return {
@@ -35,6 +43,7 @@ export function useMoodSelection(initial: MoodSelectionInitial = {}) {
     secondaryFeelingId,
     selectPrimary,
     selectSecondary,
+    setSelection,
     selection,
     isComplete: Boolean(selection),
   }

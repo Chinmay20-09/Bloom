@@ -1,11 +1,12 @@
 import { PageHeader } from '../../components/common/PageHeader'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { DEFAULT_JOURNAL_MOOD, JOURNAL_FEELING_OPTIONS, JOURNAL_LIMITS } from '../../config/appConfig'
 import { createJournalEntry, getGrowthData, getJournalEntries } from '../../services/dataService'
 import type { JournalEntry, JournalMoodValue } from '../../types'
 
 export function JournalPage() {
-  const [entries, setEntries] = useState<JournalEntry[]>(() => getJournalEntries())
+  const [entries, setEntries] = useState<JournalEntry[]>([])
+  const [isLoading, setIsLoading] = useState(true)
   const [growthPoints, setGrowthPoints] = useState(() => getGrowthData().state.totalPoints)
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
@@ -14,13 +15,28 @@ export function JournalPage() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const saveEntry = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    let active = true
+    getJournalEntries()
+      .then(savedEntries => {
+        if (active) setEntries(savedEntries)
+      })
+      .catch(loadError => {
+        if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load journal entries.')
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => { active = false }
+  }, [])
+
+  const saveEntry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setIsSaving(true)
     setError(null)
     setNotice(null)
     try {
-      const result = createJournalEntry({ title, content, mood })
+      const result = await createJournalEntry({ title, content, mood })
       setEntries(result.entries)
       setGrowthPoints(result.growth.totalPoints)
       setTitle('')
@@ -61,7 +77,11 @@ export function JournalPage() {
 
       <section className="mt-8">
         <h2 className="mb-4 font-serif text-xl font-semibold text-dark-text">Recent reflections</h2>
-        {entries.length ? <div className="grid gap-3 md:grid-cols-2">{entries.map(entry => <article key={entry.id} className="rounded-[1.5rem] border border-leaf-green/10 bg-pale-mint/35 p-5"><h3 className="font-serif text-lg font-semibold text-dark-text">{entry.title}</h3><time className="mt-1 block text-xs text-muted-text" dateTime={entry.createdAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(entry.createdAt))}</time><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-dark-text/80">{entry.content}</p></article>)}</div> : <p className="rounded-2xl border border-dashed border-leaf-green/20 bg-white px-5 py-8 text-center text-sm text-muted-text">Your reflections will find a home here.</p>}
+        {isLoading
+          ? <p role="status" className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-muted-text">Loading your reflections…</p>
+          : entries.length
+            ? <div className="grid gap-3 md:grid-cols-2">{entries.map(entry => <article key={entry.id} className="rounded-[1.5rem] border border-leaf-green/10 bg-pale-mint/35 p-5"><h3 className="font-serif text-lg font-semibold text-dark-text">{entry.title}</h3><time className="mt-1 block text-xs text-muted-text" dateTime={entry.createdAt}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(entry.createdAt))}</time><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-dark-text/80">{entry.content}</p></article>)}</div>
+            : <p className="rounded-2xl border border-dashed border-leaf-green/20 bg-white px-5 py-8 text-center text-sm text-muted-text">Your reflections will find a home here.</p>}
       </section>
       <p className="mt-6 text-sm text-muted-text">Every entry is enough. Your plant can grow from one journal entry each day, at your own pace.</p>
       <span className="sr-only" aria-live="polite">{growthPoints} growth points</span>

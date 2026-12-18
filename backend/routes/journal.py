@@ -16,7 +16,7 @@ def get_journals(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     return journals
 
 
-@router.post("/journals")
+@router.post("/journals", response_model=JournalResponse)
 def create_journal(journal: JournalCreate, db: Session = DB_DEPENDENCY):
     new_journal = Journal(
         title=journal.title,
@@ -27,8 +27,9 @@ def create_journal(journal: JournalCreate, db: Session = DB_DEPENDENCY):
 
     db.add(new_journal)
     db.commit()
+    db.refresh(new_journal)
 
-    return {"message": "Journal created"}
+    return new_journal
 
 
 @router.put("/journal/{journal_id}")

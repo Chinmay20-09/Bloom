@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PrimaryButton } from '../../components/common/Buttons'
 import { PageHeader } from '../../components/common/PageHeader'
 import { MoodSelector } from '../../components/mood/MoodSelector'
@@ -16,33 +16,60 @@ function formatRecordTime(record: MoodRecord) {
 }
 
 export function MoodPage() {
-  const [records, setRecords] = useState<MoodRecord[]>(() => getMoodEntries())
-  const todayRecord = getTodayMoodRecord(records)
-  const moodSelection = useMoodSelection({
-    primaryEmotionId: todayRecord?.primaryEmotionId ?? null,
-    secondaryFeelingId: todayRecord?.secondaryFeelingId ?? null,
-  })
-  const [note, setNote] = useState(() => todayRecord?.note ?? '')
+  const [records, setRecords] = useState<MoodRecord[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const moodSelection = useMoodSelection()
+  const { setSelection } = moodSelection
+  const [note, setNote] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    getMoodEntries()
+      .then(savedRecords => {
+        if (!active) return
+        setRecords(savedRecords)
+        const savedToday = getTodayMoodRecord(savedRecords)
+        if (savedToday) {
+          setSelection(savedToday.primaryEmotionId, savedToday.secondaryFeelingId)
+          setNote(savedToday.note ?? '')
+        }
+      })
+      .catch(loadError => {
+        if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load mood history.')
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => { active = false }
+  }, [setSelection])
+
+  const todayRecord = getTodayMoodRecord(records)
   const savedToday = Boolean(todayRecord)
 
-  const checkIn = () => {
+  const checkIn = async () => {
     const { primaryEmotionId, secondaryFeelingId } = moodSelection
     if (!primaryEmotionId || !secondaryFeelingId || !moodSelection.selection) {
       setError('Please choose a primary emotion and one feeling before saving.')
       return
     }
 
+    setIsSaving(true)
+    setError(null)
     try {
-      const result = createMoodEntry({ primaryEmotionId, secondaryFeelingId, note })
+      const result = await createMoodEntry({ primaryEmotionId, secondaryFeelingId, note })
       setRecords(result.records)
+      setSelection(result.record.primaryEmotionId, result.record.secondaryFeelingId)
       setNotice(result.updated ? 'Your check-in for today has been updated.' : 'Your check-in has been saved.')
       setError(
         result.growthError ? `Check-in saved, but growth could not be updated: ${result.growthError}` : null,
       )
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save your check-in right now.')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -76,12 +103,12 @@ export function MoodPage() {
           />
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-4">
-          <PrimaryButton type="button" onClick={checkIn} disabled={!moodSelection.isComplete}>
-            {savedToday ? 'Update check-in' : 'Save check-in'}
+          <PrimaryButton type="button" onClick={() => void checkIn()} disabled={!moodSelection.isComplete || isLoading || isSaving || savedToday}>
+            {isSaving ? 'Saving…' : savedToday ? 'Checked in' : 'Save check-in'}
           </PrimaryButton>
           <p aria-live="polite" className="text-sm text-dark-text/70">
             {notice ?? (savedToday
-              ? 'Your check-in is saved for today. You can change it any time today.'
+              ? 'Your check-in is saved for today.'
               : 'You can check in once a day, whenever it feels right.')}
           </p>
         </div>
@@ -100,7 +127,9 @@ export function MoodPage() {
             </span>
           )}
         </div>
-        {records.length > 0 ? (
+        {isLoading ? (
+          <p role="status" className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-muted-text">Loading your check-ins…</p>
+        ) : records.length > 0 ? (
           <div className="space-y-2">
             {records.map(record => {
               const display = describeMoodRecord(record)

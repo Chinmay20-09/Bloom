@@ -22,6 +22,8 @@ npm run dev
 
 Open the local URL printed by Vite.
 
+The frontend connects to the FastAPI backend at `http://localhost:8000` by default. Set `VITE_API_URL` in a frontend `.env` file to use a different backend URL.
+
 ## Available scripts
 
 - `npm run dev` — start the development server

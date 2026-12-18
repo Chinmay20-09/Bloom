@@ -40,7 +40,7 @@ function sortEntries(entries: readonly JournalEntry[]): JournalEntry[] {
   return [...entries].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
-function validateInput(input: JournalEntryInput): JournalEntryInput {
+export function validateJournalInput(input: JournalEntryInput): JournalEntryInput {
   const title = input.title.trim()
   const content = input.content.trim()
   if (!title) throw new Error('Please add a title for your reflection.')
@@ -80,7 +80,7 @@ export function loadJournalEntries(): JournalEntry[] {
 }
 
 export function addJournalEntry(input: JournalEntryInput): JournalEntry {
-  const validInput = validateInput(input)
+  const validInput = validateJournalInput(input)
   const entries = loadJournalEntries()
   const entry: JournalEntry = {
     id: `journal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -101,7 +101,7 @@ export function modifyJournalEntry(id: string, changes: JournalEntryUpdate): Jou
   if (index < 0) throw new Error('Journal entry not found.')
 
   const current = entries[index]
-  const validInput = validateInput({
+  const validInput = validateJournalInput({
     title: changes.title ?? current.title,
     content: changes.content ?? current.content,
     mood: changes.mood ?? current.mood,

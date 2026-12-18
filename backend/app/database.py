@@ -29,6 +29,7 @@ class Mood(Base):
     mood_id: Mapped[int] = mapped_column(primary_key=True)
     mood: Mapped[str] = mapped_column(nullable=False)
     secondary_mood: Mapped[str] = mapped_column(nullable=True)
+    note: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
     mood_date: Mapped[datetime.date] = mapped_column(
         sa.Date,
@@ -60,6 +61,11 @@ class Habitcomplete(Base):
 
 
 Base.metadata.create_all(bind=engine)
+
+with engine.begin() as connection:
+    mood_columns = {column["name"] for column in sa.inspect(connection).get_columns("moods")}
+    if "note" not in mood_columns:
+        connection.execute(sa.text("ALTER TABLE moods ADD COLUMN note TEXT"))
 
 SessionLocal = sessionmaker(engine)
 

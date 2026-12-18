@@ -13,19 +13,20 @@ router = APIRouter()
 DB_DEPENDENCY = Depends(get_db)
 
 
-@router.post("/moods")
+@router.post("/moods", response_model=MoodResponse)
 def create_mood(mood: MoodCreate, db: Session = DB_DEPENDENCY):
 
     new_mood = Mood(
         mood=mood.mood,
         secondary_mood=mood.secondary_mood,
+        note=mood.note,
         mood_date=mood.mood_date,
     )
     db.add(new_mood)
-
     db.commit()
+    db.refresh(new_mood)
 
-    return {"message": "Mood added successfully"}
+    return new_mood
 
 
 @router.get("/moods", response_model=list[MoodResponse])

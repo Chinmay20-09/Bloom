@@ -6,6 +6,11 @@ from app.schemas import (
     HabitResponse,
     HabitUpdate,
 )
+from app.streak import (
+    calculate_streak,
+    get_completed_dates,
+    get_frequency_days,
+)
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -111,6 +116,21 @@ def get_streak(habit_id: int, db: Session = DB_DEPENDENCY):
 
 @router.get("/habit/{habit_id}/streak")
 def current_streak(habit_id: int, db: Session = DB_DEPENDENCY):
+
     selected_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
+
     if not selected_habit:
-        raise HTTPException(status_code=404, detail="Entry not found")
+        raise HTTPException(status_code=404, detail="Habit not found")
+
+    frequency_days = get_frequency_days(db, habit_id)
+    completed_dates = get_completed_dates(db, habit_id)
+    if frequency_days is None:
+        raise HTTPException(status_code=404, detail="Habit not found")
+
+    result = calculate_streak(
+        frequency_days=frequency_days,
+        completed_dates=completed_dates,
+        start_date=selected_habit.created_at.date(),
+    )
+
+    return result

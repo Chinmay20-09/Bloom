@@ -60,7 +60,7 @@ class HabitResponse(BaseModel):
 class HabitUpdate(BaseModel):
     title: str | None = None
     details: str | None = None
-    frequency_days: list | None = None
+    frequency_days: list[int] | None = None
 
 
 class HabitCompletionCreate(BaseModel):

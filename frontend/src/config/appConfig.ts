@@ -1,3 +1,4 @@
+
 import type { JournalMoodValue } from '../types'
 
 export const DEFAULT_USER_ID = 'user_001'
@@ -10,14 +11,14 @@ export const STORAGE_KEYS = {
 } as const
 
 export const JOURNAL_FEELING_OPTIONS: readonly { value: JournalMoodValue; label: string }[] = [
-  { value: 1, label: 'Very difficult' },
-  { value: 2, label: 'A little difficult' },
-  { value: 3, label: 'Somewhere in between' },
-  { value: 4, label: 'Mostly good' },
-  { value: 5, label: 'Very good' },
+  { value: 'Very difficult', label: 'Very difficult' },
+  { value: 'A little difficult', label: 'A little difficult' },
+  { value: 'Somewhere in between', label: 'Somewhere in between' },
+  { value: 'Mostly good', label: 'Mostly good' },
+  { value: 'Very good', label: 'Very good' },
 ]
 
-export const DEFAULT_JOURNAL_MOOD: JournalMoodValue = 3
+export const DEFAULT_JOURNAL_MOOD: JournalMoodValue = 'Mostly good'
 
 export const JOURNAL_LIMITS = {
   titleMaxLength: 100,

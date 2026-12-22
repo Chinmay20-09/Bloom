@@ -18,7 +18,7 @@ class Journal(Base):
     journal_id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(nullable=False)
     content: Mapped[str] = mapped_column(sa.Text, nullable=False)
-    mood: Mapped[int] = mapped_column(nullable=False)
+    mood: Mapped[str] = mapped_column(nullable=False)
     img: Mapped[str | None] = mapped_column(nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
 

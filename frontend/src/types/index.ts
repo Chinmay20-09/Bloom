@@ -1,6 +1,13 @@
 import type { GrowthActivity, PlantGrowthState, PlantStageConfig } from './plant'
 import type { MoodRecord, SavedMoodResult } from './mood'
 
+export type JournalMoodValue =
+  | 'Very difficult'
+  | 'A little difficult'
+  | 'Somewhere in between'
+  | 'Mostly good'
+  | 'Very good'
+
 export type {
   CheckInMoodRecord,
   MoodCheckInInput,
@@ -16,7 +23,7 @@ export type {
   PlantStageConfig,
 } from './plant'
 
-export type JournalMoodValue = 1 | 2 | 3 | 4 | 5
+
 
 export interface UserProfile {
   id: string

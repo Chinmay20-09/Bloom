@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 class JournalCreate(BaseModel):
     title: str
     content: str
-    mood: int
+    mood: str
     img: str | None = None
 
 
@@ -15,7 +15,7 @@ class JournalResponse(BaseModel):
     journal_id: int
     title: str
     content: str
-    mood: int
+    mood: str
     img: str | None
     created_at: datetime
 
@@ -23,7 +23,7 @@ class JournalResponse(BaseModel):
 class JournalUpdate(BaseModel):
     title: str | None = None
     content: str | None = None
-    mood: int | None = None
+    mood: str | None = None
     img: str | None = None
 
 

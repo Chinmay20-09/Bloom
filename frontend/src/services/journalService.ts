@@ -8,12 +8,22 @@ import type {
 } from '../types'
 import { readStoredValue, writeStoredValue } from './storage'
 
-function isJournalMood(value: unknown): value is JournalMoodValue {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5
-}
+
 
 function isValidTimestamp(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Date.parse(value))
+}
+
+const JOURNAL_MOOD_VALUES: readonly JournalMoodValue[] = [
+  'Very difficult',
+  'A little difficult',
+  'Somewhere in between',
+  'Mostly good',
+  'Very good',
+]
+
+function isJournalMood(value: unknown): value is JournalMoodValue {
+  return typeof value === 'string' && JOURNAL_MOOD_VALUES.includes(value as JournalMoodValue)
 }
 
 function sanitizeEntry(value: unknown): JournalEntry | null {
@@ -43,6 +53,7 @@ function sortEntries(entries: readonly JournalEntry[]): JournalEntry[] {
 export function validateJournalInput(input: JournalEntryInput): JournalEntryInput {
   const title = input.title.trim()
   const content = input.content.trim()
+  const mood = input.mood
   if (!title) throw new Error('Please add a title for your reflection.')
   if (title.length > JOURNAL_LIMITS.titleMaxLength) {
     throw new Error(`Titles can be up to ${JOURNAL_LIMITS.titleMaxLength} characters long.`)
@@ -51,7 +62,7 @@ export function validateJournalInput(input: JournalEntryInput): JournalEntryInpu
   if (content.length > JOURNAL_LIMITS.contentMaxLength) {
     throw new Error(`Entries can be up to ${JOURNAL_LIMITS.contentMaxLength} characters long.`)
   }
-  if (!isJournalMood(input.mood)) throw new Error('Please choose how this moment felt.')
+  if (!mood) throw new Error('Please choose how this moment felt.')
   const image = input.image?.trim()
   return { title, content, mood: input.mood, ...(image ? { image } : {}) }
 }

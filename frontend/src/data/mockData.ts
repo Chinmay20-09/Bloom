@@ -14,7 +14,7 @@ export const mockJournalEntries: readonly JournalEntry[] = [
     userId: DEFAULT_USER_ID,
     title: 'A slow morning',
     content: 'I woke up before my alarm, made a cup of tea, and sat by the window for a while. The day felt lighter after that.',
-    mood: 4,
+    mood: 'Mostly good',
     createdAt: '2026-12-14T07:45:00.000Z',
   },
   {
@@ -22,7 +22,7 @@ export const mockJournalEntries: readonly JournalEntry[] = [
     userId: DEFAULT_USER_ID,
     title: 'A small win',
     content: 'I took a short walk after lunch and called a friend. Small things, but they helped me feel more like myself.',
-    mood: 5,
+    mood: 'Very good',
     createdAt: '2026-12-13T18:20:00.000Z',
   },
 ]

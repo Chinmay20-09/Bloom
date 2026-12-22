@@ -12,13 +12,13 @@ from sqlalchemy.pool import StaticPool
 input_data = {
     "title": "My day",
     "content": "Today was productive.",
-    "mood": 4,
+    "mood": "Mostly good",
     "img": "image.jpg",
 }
 modified_input_data = {
     "title": "My day",
     "content": "Today was happy",
-    "mood": 2,
+    "mood": "A little difficult",
     "img": "image.jpg",
 }
 
@@ -96,7 +96,7 @@ def test_put_journal(client):
 
     assert updated["title"] == "My day"
     assert updated["content"] == "Today was happy"
-    assert updated["mood"] == 2
+    assert updated["mood"] == "A little difficult"
     assert updated["img"] == "image.jpg"
 
     # Verify creation timestamp remains unchanged
@@ -109,7 +109,7 @@ def test_patch_journal(client):
 
     response = client.patch(
         f"/journal/{journal_id}",
-        json={"mood": 4},
+        json={"mood": "Very good"},
     )
     assert response.status_code == 200
 
@@ -118,7 +118,7 @@ def test_patch_journal(client):
 
     updated = next(j for j in journals if j["journal_id"] == journal_id)
 
-    assert updated["mood"] == 4
+    assert updated["mood"] == "Very good"
     assert updated["content"] == "Today was productive."
 
 

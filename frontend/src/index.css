@@ -1,48 +1,66 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;1,500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;1,500&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --color-warm-cream: #F7F5EB;
-  --color-warm-ivory: #F7F5EB;
-  --color-sage-green: #A8BFA3;
-  --color-soft-sage: #A8BFA3;
-  --color-leaf-green: #6F956C;
-  --color-forest-green: #344F3B;
-  --color-lavender: #E2EEE2;
-  --color-soft-peach: #F2D8C8;
-  --color-peach: #F2D8C8;
-  --color-pale-mint: #E2EEE2;
-  --color-mint: #E2EEE2;
-  --color-earth-brown: #A58B70;
-  --color-dark-text: #293B30;
-  --color-muted-text: #68756A;
-  --font-sans: "Inter", "Segoe UI", sans-serif;
-  --font-serif: "Lora", Georgia, serif;
-  --font-lora: "Lora", Georgia, serif;
+	--color-warm-cream: #f7f5eb;
+	--color-warm-ivory: #f7f5eb;
+	--color-sage-green: #a8bfa3;
+	--color-soft-sage: #a8bfa3;
+	--color-leaf-green: #6f956c;
+	--color-forest-green: #344f3b;
+	--color-lavender: #e2eee2;
+	--color-soft-peach: #f2d8c8;
+	--color-peach: #f2d8c8;
+	--color-pale-mint: #e2eee2;
+	--color-mint: #e2eee2;
+	--color-earth-brown: #a58b70;
+	--color-dark-text: #293b30;
+	--color-muted-text: #68756a;
+	--font-sans: "Inter", "Segoe UI", sans-serif;
+	--font-serif: "Lora", Georgia, serif;
+	--font-lora: "Lora", Georgia, serif;
 }
 
 :root {
-  font-family: var(--font-sans);
-  color: #293B30;
-  background: #F7F5EB;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	font-family: var(--font-sans);
+	color: #293b30;
+	background: #f7f5eb;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-* { box-sizing: border-box; }
-html { min-width: 320px; background: #F7F5EB; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
-button, input { font: inherit; }
-::selection { background: #E2EEE2; }
-.font-lora { font-family: var(--font-lora); }
+* {
+	box-sizing: border-box;
+}
+html {
+	min-width: 320px;
+	background: #f7f5eb;
+}
+body {
+	margin: 0;
+	min-width: 320px;
+	min-height: 100vh;
+}
+button,
+input {
+	font: inherit;
+}
+::selection {
+	background: #e2eee2;
+}
+.font-lora {
+	font-family: var(--font-lora);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
 }

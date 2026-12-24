@@ -1,6 +1,7 @@
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class JournalCreate(BaseModel):
@@ -73,3 +74,19 @@ class HabitCompletionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     habit_id: int
     completed_date: date
+
+
+
+class WellnessCreate(BaseModel):
+    wellness_type: Literal["water", "sleep", "movement","excercise","phone_use"]
+    value: str = Field(min_length=1)
+    log_date: date
+
+
+class WellnessResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    wellness_id: int
+    wellness_type: Literal["water", "sleep", "movement","excercise","phone_use"]
+    value: str
+    log_date: date

@@ -60,6 +60,14 @@ class Habitcomplete(Base):
     )
 
 
+class Wellness(Base):
+    __tablename__ = "Wellness"
+    wellness_id: Mapped[int] = mapped_column(primary_key=True)
+    wellness_type: Mapped[str] = mapped_column(nullable=False)
+    value: Mapped[str] = mapped_column(nullable=False)
+    log_date: Mapped[datetime.datetime] = mapped_column(sa.Date(), nullable=False)
+
+
 Base.metadata.create_all(bind=engine)
 
 with engine.begin() as connection:

@@ -33,12 +33,13 @@
 [✔] Write tests for all habit endpoints
 
 4. Wellness
-[ ] Create wellness database model
-[ ] Implement water intake tracking
-[ ] Implement sleep tracking
-[ ] Implement exercise tracking
-[ ] Implement screen-time tracking
-[ ] Retrieve daily and historical wellness records
+[✔]  Create wellness database model
+[✔] Implement water intake tracking
+[✔] Implement sleep tracking
+[✔] Implement movement tracking
+[✔] Implement exercise tracking
+[✔] Implement screen-time tracking
+[✔] Retrieve daily and historical wellness records
 [ ] Write tests for wellness endpoints
 
 5. My Growth

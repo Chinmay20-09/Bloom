@@ -13,7 +13,6 @@ $matches = Get-CimInstance Win32_Process | Where-Object {
 }
 foreach ($proc in $matches) {
     Write-Host "Stopping PID $($proc.ProcessId) ($($proc.Name)): $($proc.CommandLine)" -ForegroundColor Cyan
-    # /T kills child processes spawned by npm/python; /F forces termination
     taskkill /PID $proc.ProcessId /T /F | Out-Null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "  Terminated PID $($proc.ProcessId)." -ForegroundColor Green
@@ -21,6 +20,7 @@ foreach ($proc in $matches) {
         Write-Host "  Could not terminate PID $($proc.ProcessId) (may already have exited with parent)." -ForegroundColor DarkYellow
     }
 }
+
 # Get the directory where startup.ps1 is located
 $RootDir = $PSScriptRoot
 
@@ -29,3 +29,29 @@ Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$RootDir\back
 
 Write-Output "Starting the frontend server..."
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$RootDir\frontend'; npm run dev"
+
+# Wait for http://localhost:5173 to respond (handles both IPv4 and IPv6 automatically)
+$url = "http://localhost:5173"
+$timeout = 15
+$elapsed = 0
+
+Write-Host "Waiting for frontend server at $url..." -ForegroundColor Yellow
+
+while ($elapsed -lt $timeout) {
+    try {
+        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 1 -ErrorAction Stop
+        if ($response.StatusCode -eq 200) {
+            break
+        }
+    } catch {
+        Start-Sleep -Milliseconds 500
+        $elapsed += 0.5
+    }
+}
+
+if ($elapsed -lt $timeout) {
+    Write-Host "Server is ready! Opening browser..." -ForegroundColor Green
+    Start-Process $url
+} else {
+    Write-Host "Timed out waiting for $url. Check the frontend terminal for errors." -ForegroundColor Red
+}

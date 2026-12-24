@@ -63,7 +63,9 @@ class Habitcomplete(Base):
 Base.metadata.create_all(bind=engine)
 
 with engine.begin() as connection:
-    mood_columns = {column["name"] for column in sa.inspect(connection).get_columns("moods")}
+    mood_columns = {
+        column["name"] for column in sa.inspect(connection).get_columns("moods")
+    }
     if "note" not in mood_columns:
         connection.execute(sa.text("ALTER TABLE moods ADD COLUMN note TEXT"))
 

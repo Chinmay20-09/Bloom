@@ -38,7 +38,7 @@ class MoodResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     mood_id: int
     mood: str
-    secondary_mood: str 
+    secondary_mood: str
     note: str | None
     created_at: datetime
     mood_date: date

@@ -23,9 +23,10 @@ def get_well(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     return well
 
 
-@router.get("wellness/{wellness_type}", response_model=list[WellnessResponse])
+@router.get("/wellness/{wellness_type}", response_model=list[int])
 def get_wellness_by_type(
-    wellness_type: Literal["sleep", "water", "movement", "excercise", "phone_use"],db: Session = DB_DEPENDENCY
+    wellness_type: Literal["sleep", "water", "movement", "excercise", "phone_use"],
+    db: Session = DB_DEPENDENCY,
 ):
     if wellness_type:
         well = (

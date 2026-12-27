@@ -103,5 +103,5 @@ class GrowthResponse(BaseModel):
     journal_point: bool
     mood_point: bool
     habit_point: bool
-    wellness_point: bool
+    wellness_point: float | None
     date: date

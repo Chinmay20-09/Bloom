@@ -293,3 +293,19 @@ def test_duplicate_completion(client):
     )
 
     assert response.status_code == 409
+
+
+def test_get_current_streak(client):
+    create_habit(client)
+    habit_id = get_habit_id()
+
+    response = client.get(f"/habit/{habit_id}/streak")
+
+    assert response.status_code == 200
+    assert response.json() == {"current_streak": 0, "longest_streak": 0}
+
+
+def test_current_streak_invalid_habit(client):
+    response = client.get("/habit/999/streak")
+
+    assert response.status_code == 404

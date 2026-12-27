@@ -1,6 +1,6 @@
 import fastapi
 import uvicorn
-from routes import habit, journal, mood, wellness,growth
+from routes import habit, journal, mood, wellness, growth
 
 app = fastapi.FastAPI()
 

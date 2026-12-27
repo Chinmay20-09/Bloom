@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 
 import sqlalchemy as sa
-from app.database import Wellness, get_db,Growth
+from app.database import Growth, Wellness, get_db
 from app.schemas import (
     WellnessCreate,
     WellnessResponse,
@@ -25,7 +25,7 @@ def get_well(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
 
 @router.get("wellness/{wellness_type}", response_model=list[WellnessResponse])
 def get_wellness_by_type(
-    db: Session = DB_DEPENDENCY, wellness_type: str = Query(default="")
+    wellness_type: Literal["sleep", "water", "movement", "excercise", "phone_use"],db: Session = DB_DEPENDENCY
 ):
     if wellness_type:
         well = (

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 DB_DEPENDENCY = Depends(get_db)
 
+
 @router.get("/growth", response_model=list[GrowthResponse])
 def get_growths(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     if p:

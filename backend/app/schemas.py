@@ -97,10 +97,11 @@ class GrowthCreate(BaseModel):
     habit_point: bool | None = None
     wellness_point: bool | None = None
 
+
 class GrowthResponse(BaseModel):
     growth_id: int
-    journal_point: bool 
-    mood_point: bool 
-    habit_point: bool 
+    journal_point: bool
+    mood_point: bool
+    habit_point: bool
     wellness_point: bool
     date: date

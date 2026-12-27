@@ -84,7 +84,7 @@ def add_streak(
     if not selected_habit:
         raise HTTPException(status_code=404, detail="Entry not found")
     if not Growth.habit_point:
-                db.add(Growth(journal_point=True))
+        db.add(Growth(journal_point=True))
 
     streak = Habitcomplete(
         habit_id=habit_id,

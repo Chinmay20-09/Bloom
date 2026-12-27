@@ -4,7 +4,7 @@ from datetime import date
 from typing import Literal
 
 import sqlalchemy as sa
-from app.database import Mood, get_db
+from app.database import Mood, get_db,Growth
 from app.schemas import MoodCreate, MoodResponse
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -22,6 +22,8 @@ def create_mood(mood: MoodCreate, db: Session = DB_DEPENDENCY):
         note=mood.note,
         mood_date=mood.mood_date,
     )
+    if not Growth.mood_point:
+        db.add(Growth(mood_point=True))
     db.add(new_mood)
     db.commit()
     db.refresh(new_mood)

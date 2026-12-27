@@ -1,7 +1,6 @@
-from app.database import Habit, Habitcomplete, get_db
+from app.database import Growth, Habit, Habitcomplete, get_db
 from app.schemas import (
     HabitCompletionCreate,
-    HabitCompletionResponse,
     HabitCreate,
     HabitResponse,
     HabitUpdate,
@@ -33,7 +32,6 @@ def create_habit(habit: HabitCreate, db: Session = DB_DEPENDENCY):
     new_habit = Habit(
         title=habit.title, details=habit.details, frequency_days=habit.frequency_days
     )
-
     db.add(new_habit)
     db.commit()
 
@@ -45,7 +43,6 @@ def change_habit(habit_id: int, habit: HabitCreate, db: Session = DB_DEPENDENCY)
     modified_habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
     if not modified_habit:
         raise HTTPException(status_code=404, detail="habit not found")
-
     modified_habit.title = habit.title
     modified_habit.details = habit.details
     modified_habit.frequency_days = habit.frequency_days
@@ -86,6 +83,8 @@ def add_streak(
 
     if not selected_habit:
         raise HTTPException(status_code=404, detail="Entry not found")
+    if not Growth.habit_point:
+                db.add(Growth(journal_point=True))
 
     streak = Habitcomplete(
         habit_id=habit_id,

@@ -43,10 +43,13 @@
 [ ] Write tests for wellness endpoints
 
 5. My Growth
-[ ] Define growth points rules
-[ ] Implement growth point calculation
-[ ] Implement plant stage progression
-[ ] Store and retrieve milestones
+[x] Define growth points rules
+[ ] Implement growth reward service in Python
+[ ] Implement plant stage progression in Python
+[ ] Create Growth database model
+[ ] Create GrowthActivity database model
+[ ] Create GrowthMilestone database model
+[ ] Implement growth API endpoints
 [ ] Write tests for growth logic
 
 6. Insights

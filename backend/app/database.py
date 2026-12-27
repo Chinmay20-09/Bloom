@@ -1,7 +1,7 @@
 import datetime
 
 import sqlalchemy as sa
-from sqlalchemy import ForeignKey
+from sqlalchemy import Boolean, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -64,8 +64,18 @@ class Wellness(Base):
     __tablename__ = "Wellness"
     wellness_id: Mapped[int] = mapped_column(primary_key=True)
     wellness_type: Mapped[str] = mapped_column(nullable=False)
-    value: Mapped[str] = mapped_column(nullable=False)
+    value: Mapped[int] = mapped_column(nullable=False)
     log_date: Mapped[datetime.datetime] = mapped_column(sa.Date(), nullable=False)
+
+
+class Growth(Base):
+    __tablename__ = "Growth"
+    growth_id: Mapped[int] = mapped_column(primary_key=True)
+    journal_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
+    mood_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
+    habit_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
+    wellness_point: Mapped[float] = mapped_column(nullable=True)
+    date: Mapped[datetime.date] = mapped_column(sa.Date, nullable=False)
 
 
 Base.metadata.create_all(bind=engine)

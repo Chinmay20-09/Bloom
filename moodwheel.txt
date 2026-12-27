@@ -1,0 +1,69 @@
+PRIMARY EMOTIONS
+
+1. Joy
+2. Trust
+3. Fear
+4. Surprise
+5. Sadness
+6. Disgust
+7. Anger
+8. Anticipation
+
+
+SECONDARY FEELINGS
+
+1. Joy
+   - Happy
+   - Excited
+   - Content
+   - Grateful
+   - Proud
+
+2. Trust
+   - Loved
+   - Accepted
+   - Safe
+   - Connected
+   - Confident
+
+3. Fear
+   - Anxious
+   - Worried
+   - Nervous
+   - Insecure
+   - Overwhelmed
+
+4. Surprise
+   - Amazed
+   - Astonished
+   - Confused
+   - Speechless
+   - Curious
+
+5. Sadness
+   - Lonely
+   - Disappointed
+   - Heartbroken
+   - Hopeless
+   - Nostalgic
+
+6. Disgust
+   - Repulsed
+   - Uncomfortable
+   - Contemptuous
+   - Ashamed
+   - Guilty
+
+7. Anger
+   - Frustrated
+   - Irritated
+   - Resentful
+   - Furious
+   - Jealous
+
+8. Anticipation
+   - Hopeful
+   - Eager
+   - Motivated
+   - Optimistic
+   - Impatient

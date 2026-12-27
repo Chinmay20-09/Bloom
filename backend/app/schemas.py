@@ -76,10 +76,9 @@ class HabitCompletionResponse(BaseModel):
     completed_date: date
 
 
-
 class WellnessCreate(BaseModel):
-    wellness_type: Literal["water", "sleep", "movement","excercise","phone_use"]
-    value: str = Field(min_length=1)
+    wellness_type: Literal["water", "sleep", "movement", "excercise", "phone_use"]
+    value: int
     log_date: date
 
 
@@ -87,6 +86,21 @@ class WellnessResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     wellness_id: int
-    wellness_type: Literal["water", "sleep", "movement","excercise","phone_use"]
-    value: str
+    wellness_type: Literal["water", "sleep", "movement", "excercise", "phone_use"]
+    value: int
     log_date: date
+
+
+class GrowthCreate(BaseModel):
+    journal_point: bool | None = None
+    mood_point: bool | None = None
+    habit_point: bool | None = None
+    wellness_point: bool | None = None
+
+class GrowthResponse(BaseModel):
+    growth_id: int
+    journal_point: bool 
+    mood_point: bool 
+    habit_point: bool 
+    wellness_point: bool
+    date: date

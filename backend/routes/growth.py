@@ -1,7 +1,6 @@
 from app.database import Growth, get_db
 from app.schemas import GrowthResponse
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 router = APIRouter()

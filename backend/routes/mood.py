@@ -4,7 +4,7 @@ from datetime import date
 from typing import Literal
 
 import sqlalchemy as sa
-from app.database import Mood, get_db, Growth
+from app.database import Growth, Mood, get_db
 from app.schemas import MoodCreate, MoodResponse
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session

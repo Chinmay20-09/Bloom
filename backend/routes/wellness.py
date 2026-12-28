@@ -1,13 +1,11 @@
-from datetime import date
 from typing import Literal
 
-import sqlalchemy as sa
 from app.database import Growth, Wellness, get_db
 from app.schemas import (
     WellnessCreate,
     WellnessResponse,
 )
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 router = APIRouter()

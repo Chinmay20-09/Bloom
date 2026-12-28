@@ -2,12 +2,11 @@ from datetime import date
 
 import pytest
 import sqlalchemy as sa
+from app.database import Base, Growth, get_db
 from fastapi.testclient import TestClient
+from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-
-from app.database import Base, Growth, get_db
-from main import app
 
 test_engine = sa.create_engine(
     "sqlite://",

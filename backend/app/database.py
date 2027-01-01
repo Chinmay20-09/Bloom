@@ -69,15 +69,15 @@ class Wellness(Base):
 
 
 class Growth(Base):
-    __tablename__ = "Growth"
-    growth_id: Mapped[int] = mapped_column(primary_key=True)
-    journal_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
-    mood_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
-    habit_point: Mapped[Boolean] = mapped_column(Boolean, nullable=False)
-    wellness_point: Mapped[float] = mapped_column(nullable=True)
+    __tablename__="Growth Activity"
+    growth_id:Mapped[int]=mapped_column(primary_key=True)
+    activity_type:Mapped[str]=mapped_column(nullable=False)
+    point_awareded:Mapped[int]=mapped_column(nullable=False)
     date: Mapped[datetime.date] = mapped_column(sa.Date, nullable=False)
+    current_point:Mapped[int]
 
-
+   
+    
 Base.metadata.create_all(bind=engine)
 
 with engine.begin() as connection:

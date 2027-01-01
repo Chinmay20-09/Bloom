@@ -31,11 +31,12 @@ Write-Output "Starting the frontend server..."
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$RootDir\frontend'; npm run dev"
 
 # Wait for http://localhost:5173 to respond (handles both IPv4 and IPv6 automatically)
-$url = "http://localhost:5173"
+$url1 = "http://localhost:5173"
+$url2 = "http://localhost:8000"
 $timeout = 15
 $elapsed = 0
 
-Write-Host "Waiting for frontend server at $url..." -ForegroundColor Yellow
+Write-Host "Waiting for frontend server at $url1.." -ForegroundColor Yellow
 
 while ($elapsed -lt $timeout) {
     try {
@@ -51,7 +52,8 @@ while ($elapsed -lt $timeout) {
 
 if ($elapsed -lt $timeout) {
     Write-Host "Server is ready! Opening browser..." -ForegroundColor Green
-    Start-Process $url
+    Start-Process $url1
+    Start-Process $url2
 } else {
     Write-Host "Timed out waiting for $url. Check the frontend terminal for errors." -ForegroundColor Red
 }

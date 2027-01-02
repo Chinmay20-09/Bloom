@@ -1,10 +1,26 @@
 import { NavLink } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import { APP_ROUTES } from "../../config/routes";
+import { mockUserProfile } from "../../data/mockData";
 import { getUserProfile } from "../../services/dataService";
+import type { UserProfile } from "../../types";
 
 export function Sidebar() {
-	const profile = getUserProfile();
+	const [profile, setProfile] = useState<UserProfile>(mockUserProfile);
+
+	useEffect(() => {
+		let active = true;
+		getUserProfile()
+			.then((savedProfile) => {
+				if (active) setProfile(savedProfile);
+			})
+			.catch(() => undefined);
+		return () => {
+			active = false;
+		};
+	}, []);
+
 	return (
 		<aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-forest-green/[0.07] bg-white/80 px-5 py-6 backdrop-blur-xl lg:flex">
 			<NavLink

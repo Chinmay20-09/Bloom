@@ -121,6 +121,23 @@ def test_search_habits(client):
     assert len(response.json()) == 1
 
 
+def test_get_habit_by_id(client):
+    create_habit(client)
+    habit_id = get_habit_id()
+
+    response = client.get(f"/habit/{habit_id}")
+
+    assert response.status_code == 200
+    assert response.json()["habit_id"] == habit_id
+    assert response.json()["title"] == "Reading"
+
+
+def test_get_missing_habit(client):
+    response = client.get("/habit/999")
+
+    assert response.status_code == 404
+
+
 def test_search_nonexistent_habit(client):
     create_habit(client)
 

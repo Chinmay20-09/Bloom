@@ -1,12 +1,14 @@
-import { DEFAULT_USER_ID } from "../config/appConfig";
+import { DEFAULT_USER_ID, WELLNESS_LIMITS } from "../config/appConfig";
 import {
 	getPrimaryEmotion,
 	getSecondaryFeelingsForPrimary,
 	PRIMARY_EMOTIONS,
 } from "../config/moodConfig";
-import { mockDashboardContent } from "../data/mockData";
+import { mockDashboardContent, mockUserProfile } from "../data/mockData";
 import type {
 	DashboardData,
+	GrowthActivity,
+	GrowthActivityType,
 	GrowthOverview,
 	HabitUpdateResult,
 	HabitWithCompletion,
@@ -18,29 +20,56 @@ import type {
 	MoodCheckInInput,
 	MoodEntrySaveResult,
 	MoodRecord,
+	PlantGrowthState,
+	PlantStage,
 	UserProfile,
 	UserProfileUpdate,
 	WellnessData,
 	WellnessLogInput,
 	WellnessMutationResult,
+	WellnessRecord,
 } from "../types";
-import type { ApiHabit, ApiJournalEntry, ApiMood } from "./api";
+import type {
+	ApiGrowth,
+	ApiHabit,
+	ApiHabitInsights,
+	ApiJournalEntry,
+	ApiMood,
+	ApiMoodInsights,
+	ApiProfile,
+	ApiSettings,
+	ApiWellness,
+	ApiWellnessInsights,
+} from "./api";
 import {
 	completeHabit,
 	createHabit as createApiHabit,
 	createJournal as createApiJournal,
 	createMood as createApiMood,
+	createProfile as createApiProfile,
+	createSettings as createApiSettings,
+	createWellnessRecord,
 	deleteHabit as deleteApiHabit,
 	deleteJournal as deleteApiJournal,
+	getGrowthRecords,
 	getHabitHistory,
+	getHabitInsights,
 	getHabits as getApiHabits,
+	getHomeSummary,
+	getInsightsSummary,
 	getJournalEntries as getApiJournalEntries,
+	getMoodInsights,
 	getMoods,
+	getProfiles,
+	getSettings as getApiSettings,
+	getWellnessInsights,
+	getWellnessRecords as getApiWellnessRecords,
 	updateJournal as updateApiJournal,
+	updateProfile as updateApiProfile,
+	updateSettings as updateApiSettings,
 } from "./api";
 import { validateJournalInput } from "./journalService";
 import {
-	getMoodActivityLabel,
 	getTodayMoodRecord as findTodayMoodRecord,
 	sortMoodRecords,
 } from "./moodService";
@@ -48,12 +77,9 @@ import {
 	getCurrentDateKey,
 	getPlantStage,
 	getStageProgress,
-	loadPlantGrowth,
 	PLANT_STAGES,
-	rewardGrowthActivity,
 } from "./plantGrowthService";
-import { loadUserProfile, persistUserProfile } from "./profileService";
-import { getWellnessData, logWellnessRecord } from "./wellnessService";
+import { makeInitials } from "./profileService";
 
 export { describeMoodRecord, getTodayMoodRecord } from "./moodService";
 
@@ -120,7 +146,62 @@ function mapHabit(
 	};
 }
 
-function toGrowthOverview(state = loadPlantGrowth()): GrowthOverview {
+const GROWTH_ACTIVITY_LABELS: Record<string, string> = {
+	mood: "Mood check-in",
+	journal: "Journal entry",
+	habit: "Habit completed",
+	water: "Water intake",
+	sleep: "Sleep logged",
+	movement: "Movement",
+	excercise: "Exercise",
+	phone_use: "Screen time",
+	activity: "Wellness activity",
+};
+
+function mapGrowthType(activityType: string): GrowthActivityType {
+	if (activityType === "movement" || activityType === "excercise") {
+		return "activity";
+	}
+	if (
+		activityType === "mood" ||
+		activityType === "journal" ||
+		activityType === "habit" ||
+		activityType === "water" ||
+		activityType === "sleep"
+	) {
+		return activityType;
+	}
+	return "activity";
+}
+
+function mapGrowthState(records: readonly ApiGrowth[]): PlantGrowthState {
+	const totalPoints = records.length
+		? records[records.length - 1].current_point
+		: 0;
+	const activities: GrowthActivity[] = [...records].reverse().map((row) => ({
+		id: `growth:${row.growth_id}`,
+		type: mapGrowthType(row.activity_type),
+		label: GROWTH_ACTIVITY_LABELS[row.activity_type] ?? row.activity_type,
+		points: row.point_awareded,
+		date: row.date,
+		createdAt: `${row.date}T00:00:00.000Z`,
+	}));
+	const milestonesReached = PLANT_STAGES.filter(
+		(stage) => stage.minPoints <= totalPoints,
+	).map((stage) => stage.stage) as PlantStage[];
+
+	return {
+		totalPoints,
+		activities,
+		milestonesReached: milestonesReached.length ? milestonesReached : [1],
+	};
+}
+
+async function getGrowthState(): Promise<PlantGrowthState> {
+	return mapGrowthState(await getGrowthRecords());
+}
+
+function toGrowthOverview(state: PlantGrowthState): GrowthOverview {
 	return {
 		state,
 		stage: getPlantStage(state.totalPoints),
@@ -129,16 +210,49 @@ function toGrowthOverview(state = loadPlantGrowth()): GrowthOverview {
 	};
 }
 
-export function getGrowthData(): GrowthOverview {
-	return toGrowthOverview();
+export async function getGrowthData(): Promise<GrowthOverview> {
+	return toGrowthOverview(await getGrowthState());
 }
 
-export function getUserProfile(): UserProfile {
-	return loadUserProfile();
+function mapProfile(profile: ApiProfile): UserProfile {
+	const name = profile.display_name?.trim() || profile.username;
+	return {
+		id: String(profile.profile_id),
+		name,
+		initials: makeInitials(name),
+		accountLabel: profile.alias?.trim() || mockUserProfile.accountLabel,
+	};
 }
 
-export function updateUserProfile(changes: UserProfileUpdate): UserProfile {
-	return persistUserProfile(changes);
+async function getStoredProfile(): Promise<ApiProfile> {
+	const profiles = await getProfiles();
+	if (profiles.length) return profiles[0];
+	return createApiProfile({
+		username: "bloom_user",
+		display_name: mockUserProfile.name,
+		alias: mockUserProfile.accountLabel,
+	});
+}
+
+export async function getUserProfile(): Promise<UserProfile> {
+	return mapProfile(await getStoredProfile());
+}
+
+export async function updateUserProfile(
+	changes: UserProfileUpdate,
+): Promise<UserProfile> {
+	const current = await getStoredProfile();
+	const name = changes.name !== undefined ? changes.name.trim() : null;
+	if (name !== null && !name) {
+		throw new Error("Your name cannot be empty.");
+	}
+	const updated = await updateApiProfile(current.profile_id, {
+		...(name !== null ? { display_name: name } : {}),
+		...(changes.accountLabel !== undefined
+			? { alias: changes.accountLabel.trim() || null }
+			: {}),
+	});
+	return mapProfile(updated);
 }
 
 export async function getJournalEntries(): Promise<JournalEntry[]> {
@@ -152,6 +266,7 @@ export async function createJournalEntry(
 	input: JournalEntryInput,
 ): Promise<JournalSaveResult> {
 	const validInput = validateJournalInput(input);
+	const before = await getGrowthState();
 	const saved = await createApiJournal({
 		title: validInput.title,
 		content: validInput.content,
@@ -159,31 +274,16 @@ export async function createJournalEntry(
 		img: validInput.image ?? null,
 	});
 	const entry = mapJournalEntry(saved);
-	const growth = loadPlantGrowth();
-	let nextGrowth = growth;
-	let awarded = 0;
-	let growthError: string | undefined;
-
-	try {
-		const result = rewardGrowthActivity(
-			growth,
-			"journal",
-			`Journal entry: ${entry.title}`,
-			"journal-entry",
-		);
-		nextGrowth = result.state;
-		awarded = result.awarded;
-	} catch (error) {
-		growthError =
-			error instanceof Error ? error.message : "Unable to update growth.";
-	}
+	const [entries, after] = await Promise.all([
+		getJournalEntries(),
+		getGrowthState(),
+	]);
 
 	return {
 		entry,
-		entries: await getJournalEntries(),
-		growth: nextGrowth,
-		awarded,
-		...(growthError ? { growthError } : {}),
+		entries,
+		growth: after,
+		awarded: Math.max(0, after.totalPoints - before.totalPoints),
 	};
 }
 
@@ -248,32 +348,16 @@ export async function createMoodEntry(
 			"The saved mood could not be matched to the selected emotion.",
 		);
 	}
-	const saved = {
-		record: mappedRecord,
-		records: await getMoodEntries(),
-		updated: false,
-	};
-	const growth = loadPlantGrowth();
-	let nextGrowth = growth;
-	let growthError: string | undefined;
-
-	try {
-		const result = rewardGrowthActivity(
-			growth,
-			"mood",
-			getMoodActivityLabel(input),
-			"daily-check-in",
-		);
-		nextGrowth = result.state;
-	} catch (error) {
-		growthError =
-			error instanceof Error ? error.message : "Unable to update growth.";
-	}
+	const [records, after] = await Promise.all([
+		getMoodEntries(),
+		getGrowthState(),
+	]);
 
 	return {
-		...saved,
-		growth: nextGrowth,
-		...(growthError ? { growthError } : {}),
+		record: mappedRecord,
+		records,
+		updated: false,
+		growth: after,
 	};
 }
 
@@ -315,28 +399,150 @@ export async function updateHabitCompletion(
 	const today = getCurrentDateKey();
 	if (!completed) throw new Error("Habit completions cannot be removed.");
 	await completeHabit(habitId, today);
+	const [growth, habits] = await Promise.all([
+		getGrowthState(),
+		getHabits(),
+	]);
 
-	const growth = loadPlantGrowth();
-	const habit = (await getHabits()).find((item) => item.id === habitId);
-	if (!habit) throw new Error("Habit not found.");
-	const nextGrowth = rewardGrowthActivity(
-		growth,
-		"habit",
-		habit.title,
-		`habit-${habitId}`,
-	).state;
-
-	return { growth: nextGrowth, habits: await getHabits() };
+	return { growth, habits };
 }
 
-export function getWellnessRecords(): WellnessData {
-	return getWellnessData();
+function mapWellnessType(
+	wellnessType: ApiWellness["wellness_type"],
+): WellnessRecord["type"] {
+	if (wellnessType === "water") return "water";
+	if (wellnessType === "sleep") return "sleep";
+	return "activity";
 }
 
-export function updateWellnessRecord(
+function wellnessActivityLabel(record: WellnessRecord): string {
+	if (record.type === "water") return `Water intake: ${record.value} L`;
+	if (record.type === "sleep") return `Sleep logged: ${record.value} hours`;
+	return `Movement: ${record.value}`;
+}
+
+function buildWellnessData(apiRecords: readonly ApiWellness[]): WellnessData {
+	const sorted = [...apiRecords].sort((a, b) => {
+		if (a.log_date !== b.log_date) return b.log_date.localeCompare(a.log_date);
+		return b.wellness_id - a.wellness_id;
+	});
+	const records: WellnessRecord[] = sorted.map((record) => ({
+		id: `wellness:${record.wellness_id}`,
+		userId: DEFAULT_USER_ID,
+		type: mapWellnessType(record.wellness_type),
+		date: record.log_date,
+		value: record.value,
+		createdAt: `${record.log_date}T00:00:00.000Z`,
+	}));
+
+	const todayKey = getCurrentDateKey();
+	const today: WellnessData["today"] = {
+		waterLitres: null,
+		sleepHours: null,
+		movement: null,
+		screenTimeMinutes: null,
+	};
+
+	for (const record of records) {
+		if (record.date !== todayKey) continue;
+		if (
+			record.type === "water" &&
+			today.waterLitres === null &&
+			typeof record.value === "number"
+		) {
+			today.waterLitres = record.value;
+		} else if (
+			record.type === "sleep" &&
+			today.sleepHours === null &&
+			typeof record.value === "number"
+		) {
+			today.sleepHours = record.value;
+		} else if (record.type === "activity" && today.movement === null) {
+			today.movement = String(record.value);
+		}
+	}
+
+	const activities: GrowthActivity[] = records.map((mapped) => {
+		return {
+			id: mapped.id,
+			type: mapped.type === "activity" ? "activity" : mapped.type,
+			label: wellnessActivityLabel(mapped),
+			points: 0,
+			date: mapped.date,
+			createdAt: mapped.createdAt,
+		};
+	});
+
+	return { today, records, activities };
+}
+
+export async function getWellnessRecords(): Promise<WellnessData> {
+	return buildWellnessData(await getApiWellnessRecords());
+}
+
+function normalizeWellnessInput(input: WellnessLogInput): {
+	type: ApiWellness["wellness_type"];
+	value: number | string;
+} {
+	if (input.type === "water") {
+		const value =
+			typeof input.value === "number" ? input.value : Number(input.value);
+		if (
+			!Number.isFinite(value) ||
+			value < WELLNESS_LIMITS.water.min ||
+			value > WELLNESS_LIMITS.water.max
+		) {
+			throw new Error(
+				`Enter water between ${WELLNESS_LIMITS.water.min} and ${WELLNESS_LIMITS.water.max} litres.`,
+			);
+		}
+		return { type: "water", value: Math.round(value * 100) / 100 };
+	}
+	if (input.type === "sleep") {
+		const value =
+			typeof input.value === "number" ? input.value : Number(input.value);
+		if (
+			!Number.isFinite(value) ||
+			value < WELLNESS_LIMITS.sleep.min ||
+			value > WELLNESS_LIMITS.sleep.max
+		) {
+			throw new Error(
+				`Enter sleep between ${WELLNESS_LIMITS.sleep.min} and ${WELLNESS_LIMITS.sleep.max} hours.`,
+			);
+		}
+		return { type: "sleep", value: Math.round(value * 100) / 100 };
+	}
+
+	const text = String(input.value).trim();
+	if (!text) throw new Error("Tell us what movement felt good.");
+	if (text.length > WELLNESS_LIMITS.movement.maxLength) {
+		throw new Error(
+			`Movement notes can be up to ${WELLNESS_LIMITS.movement.maxLength} characters long.`,
+		);
+	}
+	return { type: "movement", value: text };
+}
+
+export async function updateWellnessRecord(
 	input: WellnessLogInput,
-): WellnessMutationResult {
-	return logWellnessRecord(input);
+): Promise<WellnessMutationResult> {
+	const normalized = normalizeWellnessInput(input);
+	const before = await getGrowthState();
+	await createWellnessRecord({
+		wellness_type: normalized.type,
+		value: normalized.value,
+		log_date: getCurrentDateKey(),
+	});
+	const [data, after] = await Promise.all([
+		getWellnessRecords(),
+		getGrowthState(),
+	]);
+
+	return {
+		data,
+		growth: after,
+		awarded: Math.max(0, after.totalPoints - before.totalPoints),
+	};
 }
 
 function greetingForHour(hour: number): string {
@@ -345,32 +551,69 @@ function greetingForHour(hour: number): string {
 	return "Good evening";
 }
 
-function buildWellnessStats(data: WellnessData): DashboardData["wellness"] {
-	const { waterLitres, sleepHours, movement } = data.today;
+function latestTodayValue(
+	records: readonly ApiWellness[],
+	match: (record: ApiWellness) => boolean,
+): ApiWellness | undefined {
+	return [...records].reverse().find(match);
+}
+
+function buildWellnessStats(
+	records: readonly ApiWellness[],
+): DashboardData["wellness"] {
+	const water = latestTodayValue(
+		records,
+		(record) => record.wellness_type === "water",
+	);
+	const sleep = latestTodayValue(
+		records,
+		(record) => record.wellness_type === "sleep",
+	);
+	const movement = latestTodayValue(
+		records,
+		(record) =>
+			record.wellness_type === "movement" ||
+			record.wellness_type === "excercise",
+	);
+	const screenTime = latestTodayValue(
+		records,
+		(record) => record.wellness_type === "phone_use",
+	);
+
+	const waterValue =
+		water && typeof water.value === "number" ? water.value : null;
+	const sleepValue =
+		sleep && typeof sleep.value === "number" ? sleep.value : null;
+	const movementValue = movement ? String(movement.value) : null;
+
 	return {
 		water: {
-			value: waterLitres !== null ? `${waterLitres} L` : "—",
-			detail: waterLitres !== null ? "Logged today" : "Not logged yet",
-			progress: waterLitres !== null ? 100 : 0,
-			sample: waterLitres === null,
+			value: waterValue !== null ? `${waterValue} L` : "—",
+			detail: waterValue !== null ? "Logged today" : "Not logged yet",
+			progress: waterValue !== null ? 100 : 0,
+			sample: waterValue === null,
 		},
 		sleep: {
-			value: sleepHours !== null ? `${sleepHours} hours` : "—",
-			detail: sleepHours !== null ? "Logged today" : "Not logged yet",
-			progress: sleepHours !== null ? 100 : 0,
-			sample: sleepHours === null,
+			value: sleepValue !== null ? `${sleepValue} hours` : "—",
+			detail: sleepValue !== null ? "Logged today" : "Not logged yet",
+			progress: sleepValue !== null ? 100 : 0,
+			sample: sleepValue === null,
 		},
 		movement: {
-			value: movement !== null ? "Recorded" : "—",
-			detail: movement ?? "Not logged yet",
-			progress: movement !== null ? 100 : 0,
-			sample: movement === null,
+			value: movementValue !== null ? "Recorded" : "—",
+			detail: movementValue ?? "Not logged yet",
+			progress: movementValue !== null ? 100 : 0,
+			sample: movementValue === null,
 		},
 		screenTime: {
-			value: mockDashboardContent.screenTimeValue,
-			detail: mockDashboardContent.screenTimeDetail,
-			progress: 0,
-			sample: true,
+			value: screenTime
+				? `${screenTime.value}`
+				: mockDashboardContent.screenTimeValue,
+			detail: screenTime
+				? "Logged today"
+				: mockDashboardContent.screenTimeDetail,
+			progress: screenTime ? 100 : 0,
+			sample: !screenTime,
 		},
 	};
 }
@@ -378,17 +621,16 @@ function buildWellnessStats(data: WellnessData): DashboardData["wellness"] {
 export async function getDashboardData(
 	now = new Date(),
 ): Promise<DashboardData> {
-	const growth = getGrowthData();
-	const wellnessData = getWellnessRecords();
 	const todayKey = getCurrentDateKey(now);
-	const [moodEntries, habits, journalEntries] = await Promise.all([
-		getMoodEntries(),
-		getHabits(),
+	const [home, profile, growthState, journalEntries] = await Promise.all([
+		getHomeSummary(todayKey),
+		getUserProfile(),
+		getGrowthState(),
 		getJournalEntries(),
 	]);
 
 	return {
-		user: getUserProfile(),
+		user: profile,
 		dateKey: todayKey,
 		dateLabel: new Intl.DateTimeFormat("en-US", {
 			weekday: "long",
@@ -396,35 +638,113 @@ export async function getDashboardData(
 			day: "numeric",
 		}).format(now),
 		greeting: greetingForHour(now.getHours()),
-		growth,
-		todayMood: findTodayMoodRecord(moodEntries, todayKey),
-		wellness: buildWellnessStats(wellnessData),
-		habits,
+		growth: toGrowthOverview(growthState),
+		todayMood: home.mood ? mapMoodRecord(home.mood) : undefined,
+		wellness: buildWellnessStats(home.wellness),
+		habits: home.habits.habits.map((habit) => ({
+			id: habit.habit_id,
+			title: habit.title,
+			details: "",
+			frequencyDays: [],
+			completed: habit.completed,
+		})),
 		recentJournalEntries: journalEntries.slice(0, 2),
 		dailyReflection: mockDashboardContent.dailyReflection,
 	};
 }
 
 export async function getInsightsData(): Promise<InsightsData> {
-	const growthState = loadPlantGrowth();
-	const growth = toGrowthOverview(growthState);
-	const [journalEntries, moodEntries] = await Promise.all([
+	const [summary, journalEntries, growthState] = await Promise.all([
+		getInsightsSummary(),
 		getJournalEntries(),
-		getMoodEntries(),
+		getGrowthState(),
 	]);
 	return {
 		totalJournalEntries: journalEntries.length,
-		totalMoodCheckIns: moodEntries.length,
-		totalHabitCompletions: growthState.activities.filter(
-			(activity) => activity.type === "habit",
-		).length,
-		totalWellnessLogs: growthState.activities.filter(
-			(activity) =>
-				activity.type === "water" ||
-				activity.type === "sleep" ||
-				activity.type === "activity",
-		).length,
+		totalMoodCheckIns: summary.moods.total_entries,
+		totalHabitCompletions: summary.habits.total_completed,
+		totalWellnessLogs: summary.wellness.total_logs,
 		totalGrowthPoints: growthState.totalPoints,
-		currentStageName: growth.stage.name,
+		currentStageName: getPlantStage(growthState.totalPoints).name,
 	};
+}
+
+export interface InsightRange {
+	startDate?: string;
+	endDate?: string;
+}
+
+export interface InsightsDetails {
+	moods: ApiMoodInsights;
+	habits: ApiHabitInsights;
+	wellness: ApiWellnessInsights;
+}
+
+export async function getInsightsDetails(
+	range: InsightRange = {},
+): Promise<InsightsDetails> {
+	const params = {
+		start_date: range.startDate || undefined,
+		end_date: range.endDate || undefined,
+	};
+	const [moods, habits, wellness] = await Promise.all([
+		getMoodInsights(params),
+		getHabitInsights(params),
+		getWellnessInsights(params),
+	]);
+	return { moods, habits, wellness };
+}
+
+export interface ProfileDetails {
+	profile: ApiProfile;
+	settings: ApiSettings;
+}
+
+export async function getProfileDetails(): Promise<ProfileDetails> {
+	const profile = await getStoredProfile();
+	try {
+		return { profile, settings: await getApiSettings(profile.profile_id) };
+	} catch {
+		const settings = await createApiSettings({
+			profile_id: profile.profile_id,
+		});
+		return { profile, settings };
+	}
+}
+
+export async function saveProfileDetails(
+	profileId: number,
+	changes: Pick<ApiProfile, "username" | "display_name" | "alias" | "bio">,
+): Promise<ApiProfile> {
+	const username = changes.username.trim();
+	if (!username) throw new Error("Username cannot be empty.");
+	return updateApiProfile(profileId, {
+		username,
+		display_name: changes.display_name?.trim() || null,
+		alias: changes.alias?.trim() || null,
+		bio: changes.bio?.trim() || null,
+	});
+}
+
+export async function saveReminderSettings(
+	settingsId: number,
+	changes: Pick<
+		ApiSettings,
+		|
+			"reminders_enabled"
+			| "reminder_time"
+			| "water_reminder"
+			| "mood_reminder"
+			| "habit_reminder"
+			| "journal_reminder"
+	>,
+): Promise<ApiSettings> {
+	return updateApiSettings(settingsId, changes);
+}
+
+export async function savePrivacySettings(
+	settingsId: number,
+	changes: Pick<ApiSettings, "share_analytics" | "profile_visibility">,
+): Promise<ApiSettings> {
+	return updateApiSettings(settingsId, changes);
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { BloomPlant } from "../../components/plant/BloomPlant";
 import { BotanicalBackground } from "../../components/plant/BotanicalBackground";
@@ -7,12 +7,45 @@ import { GrowthMilestone } from "../../components/plant/GrowthMilestone";
 import { GrowthProgressBar } from "../../components/plant/GrowthProgressBar";
 import { PlantStageIndicator } from "../../components/plant/PlantStageIndicator";
 import { getGrowthData } from "../../services/dataService";
+import type { GrowthOverview } from "../../types";
 
 export function MyGrowthPage() {
-	const growthData = useMemo(() => getGrowthData(), []);
+	const [growthData, setGrowthData] = useState<GrowthOverview | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const [previewStage, setPreviewStage] = useState<number | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		getGrowthData()
+			.then((data) => {
+				if (active) setGrowthData(data);
+			})
+			.catch((loadError) => {
+				if (active)
+					setError(
+						loadError instanceof Error
+							? loadError.message
+							: "Unable to load your growth.",
+					);
+			});
+		return () => {
+			active = false;
+		};
+	}, []);
+
+	if (!growthData) {
+		return (
+			<p
+				role={error ? "alert" : "status"}
+				className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-muted-text"
+			>
+				{error ?? "Loading your growth…"}
+			</p>
+		);
+	}
+
 	const growth = growthData.state;
 	const actualStage = growthData.stage;
-	const [previewStage, setPreviewStage] = useState<number | null>(null);
 	const progress = growthData.progress;
 	const displayedStage = previewStage
 		? growthData.stages[previewStage - 1]

@@ -1,9 +1,25 @@
 import { Bell, ChevronDown, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { mockUserProfile } from "../../data/mockData";
 import { getUserProfile } from "../../services/dataService";
+import type { UserProfile } from "../../types";
 
 export function Header() {
-	const profile = getUserProfile();
+	const [profile, setProfile] = useState<UserProfile>(mockUserProfile);
+
+	useEffect(() => {
+		let active = true;
+		getUserProfile()
+			.then((savedProfile) => {
+				if (active) setProfile(savedProfile);
+			})
+			.catch(() => undefined);
+		return () => {
+			active = false;
+		};
+	}, []);
+
 	return (
 		<header className="mb-7 flex items-center justify-between lg:mb-5 lg:justify-end">
 			<NavLink

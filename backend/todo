@@ -60,37 +60,37 @@
 [✔] Test the complete workflow
 
 6. Insights
-[ ] Calculate mood averages and trends
-[ ] Calculate habit completion rates
-[ ] Calculate wellness summaries
-[ ] Create date-range based statistics endpoints
-[ ] Write tests for insight calculations
+[✔] Calculate mood averages and trends
+[✔] Calculate habit completion rates
+[✔] Calculate wellness summaries
+[✔] Create date-range based statistics endpoints
+[✔] Write tests for insight calculations
 
 7. Home
-[ ] Create daily summary endpoint
-[ ] Fetch today's mood
-[ ] Fetch today's habit progress
-[ ] Fetch today's wellness summary
-[ ] Fetch current plant status
-[ ] Test combined dashboard response
+[✔] Create daily summary endpoint
+[✔] Fetch today's mood
+[✔] Fetch today's habit progress
+[✔] Fetch today's wellness summary
+[✔] Fetch current plant status
+[✔] Test combined dashboard response
 
 8. Profile
-[ ] Create user profile model and schemas
-[ ] Implement profile creation and retrieval
-[ ] Implement profile updates
-[ ] Write tests for profile endpoints
+[✔] Create user profile model and schemas
+[✔] Implement profile creation and retrieval
+[✔] Implement profile updates
+[✔] Write tests for profile endpoints
 
 9. Settings
-[ ] Define user preferences model
-[ ] Implement settings retrieval and updates
-[ ] Implement reminder configuration
-[ ] Implement privacy preferences
-[ ] Write tests for settings endpoints
+[✔] Define user preferences model
+[✔] Implement settings retrieval and updates
+[✔] Implement reminder configuration
+[✔] Implement privacy preferences
+[✔] Write tests for settings endpoints
 
 10. Final backend checks
-[ ] Test all API endpoints
-[ ] Validate request and response schemas
-[ ] Handle missing and invalid data
-[ ] Check database relationships and constraints
-[ ] Verify data persistence
-[ ] Document API endpoints
+[✔] Test all API endpoints
+[✔] Validate request and response schemas
+[✔] Handle missing and invalid data
+[✔] Check database relationships and constraints
+[✔] Verify data persistence
+[✔] Document API endpoints

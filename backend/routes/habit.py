@@ -1,3 +1,7 @@
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
 from app.database import Habit, Habitcomplete, get_db
 from app.schemas import (
     HabitCompletionCreate,
@@ -10,10 +14,7 @@ from app.streak import (
     get_completed_dates,
     get_frequency_days,
 )
-from fastapi import APIRouter, Depends, HTTPException, Query
 from routes.growth import add_growth
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 DB_DEPENDENCY = Depends(get_db)
@@ -26,6 +27,14 @@ def get_habits(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     else:
         habits = db.query(Habit).all()
     return habits
+
+
+@router.get("/habit/{habit_id}", response_model=HabitResponse)
+def get_habit(habit_id: int, db: Session = DB_DEPENDENCY):
+    habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
+    if not habit:
+        raise HTTPException(status_code=404, detail="Habit not found")
+    return habit
 
 
 @router.post("/habits")

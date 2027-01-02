@@ -15,9 +15,7 @@ import type { JournalEntry, JournalMoodValue } from "../../types";
 export function JournalPage() {
 	const [entries, setEntries] = useState<JournalEntry[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
-	const [growthPoints, setGrowthPoints] = useState(
-		() => getGrowthData().state.totalPoints,
-	);
+	const [growthPoints, setGrowthPoints] = useState(0);
 	const [title, setTitle] = useState("");
 	const [content, setContent] = useState("");
 	const [mood, setMood] = useState<JournalMoodValue>(DEFAULT_JOURNAL_MOOD);
@@ -25,6 +23,18 @@ export function JournalPage() {
 	const [isSaving, setIsSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [notice, setNotice] = useState<string | null>(null);
+
+	useEffect(() => {
+		let active = true;
+		getGrowthData()
+			.then((data) => {
+				if (active) setGrowthPoints(data.state.totalPoints);
+			})
+			.catch(() => undefined);
+		return () => {
+			active = false;
+		};
+	}, []);
 
 	useEffect(() => {
 		let active = true;

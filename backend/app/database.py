@@ -1,4 +1,5 @@
 import datetime
+import os
 
 import sqlalchemy as sa
 from sqlalchemy import Boolean, ForeignKey
@@ -9,7 +10,8 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = sa.create_engine("sqlite:///../backend/Bloom.db", echo=True)
+DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///../backend/Bloom.db")
+engine = sa.create_engine(DATABASE_URL, echo=True)
 
 
 class Journal(Base):
@@ -86,6 +88,55 @@ class Users(Base):
         ForeignKey(Growth.current_point), nullable=False
     )
     plant_stage: Mapped[str] = mapped_column(nullable=False)
+
+
+class Profile(Base):
+    __tablename__ = "profiles"
+
+    profile_id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(nullable=False)
+    display_name: Mapped[str | None] = mapped_column(nullable=True)
+    alias: Mapped[str | None] = mapped_column(nullable=True)
+    bio: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    avatar: Mapped[str | None] = mapped_column(nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
+    updated_at: Mapped[datetime.datetime] = mapped_column(
+        server_default=sa.func.now(), onupdate=sa.func.now()
+    )
+
+
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+
+    settings_id: Mapped[int] = mapped_column(primary_key=True)
+    profile_id: Mapped[int | None] = mapped_column(
+        ForeignKey(Profile.profile_id), nullable=True, unique=True
+    )
+    theme: Mapped[str] = mapped_column(nullable=False, default="light")
+    language: Mapped[str] = mapped_column(nullable=False, default="en")
+    reminders_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
+    reminder_time: Mapped[str] = mapped_column(nullable=False, default="09:00")
+    water_reminder: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
+    mood_reminder: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
+    habit_reminder: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
+    journal_reminder: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
+    share_analytics: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    profile_visibility: Mapped[str] = mapped_column(
+        nullable=False, default="private"
+    )
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=sa.func.now())
 
 
 Base.metadata.create_all(bind=engine)

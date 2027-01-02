@@ -2,11 +2,13 @@ from datetime import date
 
 import pytest
 import sqlalchemy as sa
-from app.database import Base, Wellness, get_db
 from fastapi.testclient import TestClient
-from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+from app.database import Base, Wellness, get_db
+from main import app
+from tests.main import TestData
 
 test_engine = sa.create_engine(
     "sqlite://",
@@ -40,11 +42,7 @@ def client():
 def test_create_and_list_wellness(client):
     response = client.post(
         "/wellness/water",
-        json={
-            "wellness_type": "water",
-            "value": 8,
-            "log_date": "2026-12-27",
-        },
+        json=TestData.WELLNESS_WATER,
     )
 
     assert response.status_code == 200
@@ -54,15 +52,19 @@ def test_create_and_list_wellness(client):
     list_response = client.get("/wellness", params={"p": "2026-12-27"})
     assert list_response.status_code == 200
     assert len(list_response.json()) == 1
+    growth = client.get("/growth").json()
+    assert len(growth) == 1
+    assert growth[0]["activity_type"] == "water"
+    assert growth[0]["point_awareded"] == 3
 
 
 def test_list_wellness_values_by_type(client):
     with TestingSessionLocal() as db:
         db.add(
             Wellness(
-                wellness_type="water",
-                value=8,
-                log_date=date(2026, 12, 27),
+                wellness_type=TestData.WELLNESS_WATER["wellness_type"],
+                value=TestData.WELLNESS_WATER["value"],
+                log_date=date.fromisoformat(TestData.WELLNESS_WATER["log_date"]),
             )
         )
         db.commit()
@@ -70,4 +72,4 @@ def test_list_wellness_values_by_type(client):
     response = client.get("/wellness/water")
 
     assert response.status_code == 200
-    assert response.json() == [8]
+    assert response.json() == [TestData.WELLNESS_WATER["value"]]

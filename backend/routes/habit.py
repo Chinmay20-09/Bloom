@@ -1,4 +1,4 @@
-from app.database import Growth, Habit, Habitcomplete, get_db
+from app.database import Habit, Habitcomplete, get_db
 from app.schemas import (
     HabitCompletionCreate,
     HabitCreate,
@@ -11,6 +11,7 @@ from app.streak import (
     get_frequency_days,
 )
 from fastapi import APIRouter, Depends, HTTPException, Query
+from routes.growth import add_growth
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -83,9 +84,6 @@ def add_streak(
 
     if not selected_habit:
         raise HTTPException(status_code=404, detail="Entry not found")
-    if not Growth.habit_point:
-        db.add(Growth(journal_point=True))
-
     streak = Habitcomplete(
         habit_id=habit_id,
         completed_date=completion.completed_date,
@@ -94,6 +92,7 @@ def add_streak(
     db.add(streak)
 
     try:
+        add_growth(db, "habit", completion.completed_date)
         db.commit()
     except IntegrityError:
         db.rollback()

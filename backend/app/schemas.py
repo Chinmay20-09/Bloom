@@ -92,16 +92,14 @@ class WellnessResponse(BaseModel):
 
 
 class GrowthCreate(BaseModel):
-    journal_point: bool | None = None
-    mood_point: bool | None = None
-    habit_point: bool | None = None
-    wellness_point: bool | None = None
+    activity_type: str
+    date: date
 
 
 class GrowthResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     growth_id: int
-    journal_point: bool
-    mood_point: bool
-    habit_point: bool
-    wellness_point: float | None
+    activity_type: str
+    point_awareded: int
     date: date
+    current_point: int

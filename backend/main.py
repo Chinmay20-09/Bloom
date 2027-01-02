@@ -1,6 +1,6 @@
 import fastapi
 import uvicorn
-from routes import habit, journal, mood, wellness, growth
+from routes import growth, habit, journal, mood, user, wellness
 
 app = fastapi.FastAPI()
 
@@ -26,5 +26,6 @@ app.include_router(mood.router)
 app.include_router(habit.router)
 app.include_router(wellness.router)
 app.include_router(growth.router)
+app.include_router(user.router)
 if __name__ == "__main__":
     uvicorn.run(app, host="localhost", port=8000)

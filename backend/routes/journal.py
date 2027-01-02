@@ -1,7 +1,11 @@
-from app.database import Growth, Journal, get_db
-from app.schemas import JournalCreate, JournalResponse, JournalUpdate
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+
+from app.database import Journal, get_db
+from app.schemas import JournalCreate, JournalResponse, JournalUpdate
+from routes.growth import add_growth
 
 router = APIRouter()
 DB_DEPENDENCY = Depends(get_db)
@@ -24,10 +28,8 @@ def create_journal(journal: JournalCreate, db: Session = DB_DEPENDENCY):
         mood=journal.mood,
         img=journal.img,
     )
-    if not Growth.journal_point:
-        db.add(Growth(journal_point=True))
-
     db.add(new_journal)
+    add_growth(db, "journal", date.today())
     db.commit()
     db.refresh(new_journal)
 

@@ -1,21 +1,15 @@
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
 from app.database import (
     Base,
     get_db,
 )
-from fastapi.testclient import TestClient
 from main import app
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-input_data_1 = {"mood": "happy", "secondary_mood": "amused", "mood_date": "2026-12-15"}
-modified_input_data = {
-    "mood": "sad",
-    "secondary_mood": "jealous",
-    "mood_date": "2026-12-15",
-}
-input_data_2 = {"mood": "anxiety", "secondary_mood": "Joy", "mood_date": "2026-12-16"}
+from tests.main import TestData
 
 
 @pytest.fixture
@@ -50,9 +44,9 @@ TestingSessionLocal = sessionmaker(test_engine)
 
 
 def create_moods(client):
-    response = client.post("/moods", json=input_data_1)
+    response = client.post("/moods", json=TestData.MOOD_FIRST)
     assert response.status_code == 200
-    response = client.post("/moods", json=modified_input_data)
+    response = client.post("/moods", json=TestData.MOOD_SECOND)
     assert response.status_code == 200
 
 
@@ -66,6 +60,10 @@ def test_post_moods(client):
 
     moods = response.json()
     assert len(moods) == 2
+    growth = client.get("/growth").json()
+    assert len(growth) == 1
+    assert growth[0]["activity_type"] == "mood"
+    assert growth[0]["point_awareded"] == 5
 
 
 def test_get_all_moods(client):
@@ -79,7 +77,10 @@ def test_get_all_moods(client):
     moods = response.json()
 
     assert len(moods) == 2
-    assert {m["mood"] for m in moods} == {"sad", "happy"}
+    assert {m["mood"] for m in moods} == {
+        TestData.MOOD_FIRST["mood"],
+        TestData.MOOD_SECOND["mood"],
+    }
 
 
 def test_get_daily_moods(client):
@@ -93,7 +94,7 @@ def test_get_daily_moods(client):
     moods = response.json()
 
     assert len(moods) == 1
-    assert moods[0]["mood"] == "sad"
+    assert moods[0]["mood"] == TestData.MOOD_SECOND["mood"]
 
 
 def test_get_moods_by_date(client):
@@ -101,7 +102,7 @@ def test_get_moods_by_date(client):
 
     response = client.get(
         "/moods",
-        params={"date_filter": "2026-12-15"},
+        params={"date_filter": TestData.MOOD_FIRST["mood_date"]},
     )
     print(response.status_code)
     print(response.json())
@@ -110,4 +111,7 @@ def test_get_moods_by_date(client):
     moods = response.json()
 
     assert len(moods) == 2
-    assert {m["mood"] for m in moods} == {"sad", "happy"}
+    assert {m["mood"] for m in moods} == {
+        TestData.MOOD_FIRST["mood"],
+        TestData.MOOD_SECOND["mood"],
+    }

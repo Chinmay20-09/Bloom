@@ -69,15 +69,25 @@ class Wellness(Base):
 
 
 class Growth(Base):
-    __tablename__="Growth Activity"
-    growth_id:Mapped[int]=mapped_column(primary_key=True)
-    activity_type:Mapped[str]=mapped_column(nullable=False)
-    point_awareded:Mapped[int]=mapped_column(nullable=False)
+    __tablename__ = "Growth Activity"
+    growth_id: Mapped[int] = mapped_column(primary_key=True)
+    activity_type: Mapped[str] = mapped_column(nullable=False)
+    point_awareded: Mapped[int] = mapped_column(nullable=False)
     date: Mapped[datetime.date] = mapped_column(sa.Date, nullable=False)
-    current_point:Mapped[int]
+    current_point: Mapped[int] = mapped_column(nullable=False, default=0)
 
-   
-    
+
+class Users(Base):
+    __tablename__ = "users"
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(nullable=False)
+    Alias: Mapped[str] = mapped_column(nullable=True)
+    growth_point: Mapped[int] = mapped_column(
+        ForeignKey(Growth.current_point), nullable=False
+    )
+    plant_stage: Mapped[str] = mapped_column(nullable=False)
+
+
 Base.metadata.create_all(bind=engine)
 
 with engine.begin() as connection:

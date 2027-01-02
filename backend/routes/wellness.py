@@ -1,11 +1,13 @@
 from typing import Literal
 
-from app.database import Growth, Wellness, get_db
+import sqlalchemy as sa
+from app.database import Wellness, get_db
 from app.schemas import (
     WellnessCreate,
     WellnessResponse,
 )
 from fastapi import APIRouter, Depends, Query
+from routes.growth import add_growth
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -15,7 +17,11 @@ DB_DEPENDENCY = Depends(get_db)
 @router.get("/wellness", response_model=list[WellnessResponse])
 def get_well(db: Session = DB_DEPENDENCY, p: str = Query(default="")):
     if p:
-        well = db.query(Wellness).filter(Wellness.log_date.ilike(f"%{p}%")).all()
+        well = (
+            db.query(Wellness)
+            .filter(sa.cast(Wellness.log_date, sa.String).ilike(f"%{p}%"))
+            .all()
+        )
     else:
         well = db.query(Wellness).all()
     return well
@@ -48,9 +54,14 @@ def create_well(
         wellness_type=wellness.wellness_type,
         log_date=wellness.log_date,
     )
-    if not Growth.wellness_point:
-        db.add(Growth(wellness_point=wellness.value))
     db.add(new_wellness)
+    activity_type = (
+        wellness.wellness_type
+        if wellness.wellness_type
+        in {"sleep", "water", "movement", "excercise", "phone_use"}
+        else "activity"
+    )
+    add_growth(db, activity_type, wellness.log_date)
     db.commit()
     db.refresh(new_wellness)
     return new_wellness

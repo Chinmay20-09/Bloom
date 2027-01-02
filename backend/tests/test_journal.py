@@ -1,26 +1,15 @@
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
 from app.database import (
     Base,
     get_db,
 )
-from fastapi.testclient import TestClient
 from main import app
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-input_data = {
-    "title": "My day",
-    "content": "Today was productive.",
-    "mood": "Mostly good",
-    "img": "image.jpg",
-}
-modified_input_data = {
-    "title": "My day",
-    "content": "Today was happy",
-    "mood": "A little difficult",
-    "img": "image.jpg",
-}
+from tests.main import TestData
 
 
 @pytest.fixture
@@ -55,7 +44,7 @@ TestingSessionLocal = sessionmaker(test_engine)
 
 
 def create_journal(client):
-    response = client.post("/journals", json=input_data)
+    response = client.post("/journals", json=TestData.JOURNAL_CREATE)
     assert response.status_code == 200
 
 
@@ -72,6 +61,10 @@ def get_journal_id(client):
 def test_put_journal(client):
     # Create journal
     create_journal(client)
+    growth = client.get("/growth").json()
+    assert len(growth) == 1
+    assert growth[0]["activity_type"] == "journal"
+    assert growth[0]["point_awareded"] == 10
     journal_id = get_journal_id(client)
 
     # Store original creation timestamp
@@ -83,7 +76,7 @@ def test_put_journal(client):
     # PUT request
     response = client.put(
         f"/journal/{journal_id}",
-        json=modified_input_data,
+        json=TestData.JOURNAL_UPDATE,
     )
     assert response.status_code == 200
 
@@ -95,8 +88,8 @@ def test_put_journal(client):
     updated = next(j for j in journals if j["journal_id"] == journal_id)
 
     assert updated["title"] == "My day"
-    assert updated["content"] == "Today was happy"
-    assert updated["mood"] == "A little difficult"
+    assert updated["content"] == TestData.JOURNAL_UPDATE["content"]
+    assert updated["mood"] == TestData.JOURNAL_UPDATE["mood"]
     assert updated["img"] == "image.jpg"
 
     # Verify creation timestamp remains unchanged
@@ -119,7 +112,7 @@ def test_patch_journal(client):
     updated = next(j for j in journals if j["journal_id"] == journal_id)
 
     assert updated["mood"] == "Very good"
-    assert updated["content"] == "Today was productive."
+    assert updated["content"] == TestData.JOURNAL_CREATE["content"]
 
 
 def test_delete_journal(client):

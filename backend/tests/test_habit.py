@@ -1,10 +1,12 @@
 import pytest
 import sqlalchemy as sa
-from app.database import Base, Habit, Habitcomplete, get_db
 from fastapi.testclient import TestClient
-from main import app
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+from app.database import Base, Habit, Habitcomplete, get_db
+from main import app
+from tests.main import TestData
 
 # -------------------------
 # Test database
@@ -45,30 +47,13 @@ def client():
 # Test data
 # -------------------------
 
-input_data = {
-    "title": "Reading",
-    "details": "Read 20 pages every day",
-    "frequency_days": [0, 1, 2, 3, 4, 5, 6],
-}
-
-modified_input_data = {
-    "title": "Exercise",
-    "details": "Exercise for 30 minutes",
-    "frequency_days": [0, 1, 2, 4],
-}
-
-completion_data = {
-    "completed_date": "2026-12-15",
-}
-
-
 # -------------------------
 # Helper functions
 # -------------------------
 
 
 def create_habit(client):
-    response = client.post("/habits", json=input_data)
+    response = client.post("/habits", json=TestData.HABIT_CREATE)
     assert response.status_code == 200
 
 
@@ -85,7 +70,7 @@ def create_completion(client):
 
     response = client.post(
         f"/habit/{habit_id}/streak",
-        json=completion_data,
+        json=TestData.HABIT_COMPLETION,
     )
     assert response.status_code == 200
 
@@ -98,7 +83,7 @@ def create_completion(client):
 
 
 def test_create_habit(client):
-    response = client.post("/habits", json=input_data)
+    response = client.post("/habits", json=TestData.HABIT_CREATE)
 
     assert response.status_code == 200
     assert response.json() == {"message": "habit created"}
@@ -106,7 +91,7 @@ def test_create_habit(client):
     with TestingSessionLocal() as db:
         habit = db.query(Habit).first()
         assert habit is not None
-        assert habit.title == "Reading"
+        assert habit.title == TestData.HABIT_CREATE["title"]
         assert habit.frequency_days == [0, 1, 2, 3, 4, 5, 6]
 
 
@@ -156,7 +141,7 @@ def test_put_habit(client):
 
     response = client.put(
         f"/habit/{habit_id}",
-        json=modified_input_data,
+        json=TestData.HABIT_UPDATE,
     )
 
     assert response.status_code == 200
@@ -165,15 +150,15 @@ def test_put_habit(client):
         habit = db.query(Habit).filter(Habit.habit_id == habit_id).first()
         assert habit is not None
 
-        assert habit.title == "Exercise"
-        assert habit.details == "Exercise for 30 minutes"
+        assert habit.title == TestData.HABIT_UPDATE["title"]
+        assert habit.details == TestData.HABIT_UPDATE["details"]
         assert habit.frequency_days == [0, 1, 2, 4]
 
 
 def test_put_invalid_habit(client):
     response = client.put(
         "/habit/999",
-        json=modified_input_data,
+        json=TestData.HABIT_UPDATE,
     )
 
     assert response.status_code == 404
@@ -200,7 +185,7 @@ def test_patch_habit(client):
         assert habit is not None
 
         assert habit.title == "Morning Reading"
-        assert habit.details == input_data["details"]
+        assert habit.details == TestData.HABIT_CREATE["details"]
 
 
 def test_patch_invalid_habit(client):
@@ -253,14 +238,20 @@ def test_post_completion(client):
     assert len(completions) == 1
     from datetime import date
 
-    assert completions[0].completed_date == date(2026, 12, 15)
+    assert completions[0].completed_date == date.fromisoformat(
+        TestData.HABIT_COMPLETION["completed_date"]
+    )
     assert completions[0].habit_id == habit_id
+    growth = client.get("/growth").json()
+    assert len(growth) == 1
+    assert growth[0]["activity_type"] == "habit"
+    assert growth[0]["point_awareded"] == 5
 
 
 def test_completion_invalid_habit(client):
     response = client.post(
         "/habit/999/streak",
-        json=completion_data,
+        json=TestData.HABIT_COMPLETION,
     )
 
     assert response.status_code == 404
@@ -289,7 +280,7 @@ def test_duplicate_completion(client):
 
     response = client.post(
         f"/habit/{habit_id}/streak",
-        json=completion_data,
+        json=TestData.HABIT_COMPLETION,
     )
 
     assert response.status_code == 409
